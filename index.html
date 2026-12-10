@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -352,7 +352,7 @@
     <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-2.5">
       <div id="initial-loader" class="py-14 text-center space-y-2.5">
         <div class="w-8 h-8 border-[3px] border-[#1E3A8A] border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p class="text-xs font-bold text-gray-600">جاري تحميل قائمة أصناف العيادات من السحابة...</p>
+        <p class="text-xs font-bold text-gray-600">جاري تحميل قائمة أصناف العيادات...</p>
       </div>
 
       <div id="flat-results-container" class="hidden space-y-2"></div>
@@ -815,32 +815,8 @@
     </div>
   </div>
 
-  <!-- ==================== التطبيق الكامل المربوط على Firebase ==================== -->
+  <!-- ==================== التطبيق الكامل: فصل تام بين القراءة والكتابة ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      writeBatch,
-      onSnapshot,
-      collection,
-      addDoc,
-      getDocs,
-      deleteDoc,
-      query,
-      orderBy,
-      limit
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signInAnonymously,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
     const firebaseConfig = {
       apiKey: "AIzaSyBwccDZWmKsYrtQKjRNen_cEa1jOV3VWK0",
       authDomain: "altamayoz-clinic.firebaseapp.com",
@@ -851,9 +827,84 @@
       measurementId: "G-32G4XWNNBQ"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
+    // محمّل ديناميكي كسول لمكتبة SheetJS (XLSX) عند الطلب فقط
+    const ensureXlsxLoaded = (() => {
+      let loadPromise = null;
+      return () => {
+        if (typeof window.XLSX !== 'undefined') return Promise.resolve(window.XLSX);
+        if (loadPromise) return loadPromise;
+
+        loadPromise = new Promise((resolve, reject) => {
+          const existingScript = document.querySelector('script[src*="xlsx.full.min.js"]');
+          if (existingScript) {
+            const onReady = () => {
+              if (typeof window.XLSX !== 'undefined') resolve(window.XLSX);
+              else {
+                loadPromise = null;
+                reject(new Error('تعذر تهيئة مكتبة Excel'));
+              }
+            };
+            existingScript.addEventListener('load', onReady, { once: true });
+            existingScript.addEventListener('error', () => {
+              loadPromise = null;
+              reject(new Error('تعذر تحميل مكتبة Excel من الشبكة'));
+            }, { once: true });
+
+            setTimeout(() => {
+              if (typeof window.XLSX !== 'undefined') resolve(window.XLSX);
+            }, 150);
+            return;
+          }
+
+          const script = document.createElement('script');
+          script.src = 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js';
+          script.defer = true;
+          script.onload = () => resolve(window.XLSX);
+          script.onerror = () => {
+            loadPromise = null;
+            reject(new Error('تعذر تحميل مكتبة Excel من الشبكة'));
+          };
+          document.head.appendChild(script);
+        });
+
+        return loadPromise;
+      };
+    })();
+
+    // محمّل ديناميكي كسول لحزم Firebase SDK (تُستدعى فقط عند عمليات الكتابة أو مصادقة الإدارة)
+    const loadFirebaseSDK = (() => {
+      let sdkPromise = null;
+      return () => {
+        if (sdkPromise) return sdkPromise;
+
+        sdkPromise = (async () => {
+          try {
+            const [appMod, fsMod, authMod] = await Promise.all([
+              import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+              import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),
+              import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
+            ]);
+
+            const app = appMod.initializeApp(firebaseConfig);
+            const db = fsMod.getFirestore(app);
+            const auth = authMod.getAuth(app);
+
+            return {
+              app,
+              db,
+              auth,
+              fs: fsMod,
+              authApi: authMod
+            };
+          } catch (err) {
+            sdkPromise = null;
+            throw err;
+          }
+        })();
+
+        return sdkPromise;
+      };
+    })();
 
     // =========================================================================
     // 1. DOMAIN HELPERS
@@ -1272,6 +1323,8 @@
           adminPass: '1234',
           logoUrl: '',
           lastUpdatedAt: '',
+          catalogUpdatedAt: 0,
+          settingsUpdatedAt: 0,
           codeMemory: {},
           clinicsWhitelist: {}
         },
@@ -1396,6 +1449,12 @@
               ...incoming,
               adminUser: incoming.adminUser || state.settings.adminUser || 'admin',
               adminPass: incoming.adminPass || state.settings.adminPass || '1234',
+              catalogUpdatedAt: incoming.catalogUpdatedAt !== undefined
+                ? (Number(incoming.catalogUpdatedAt) || 0)
+                : (Number(state.settings.catalogUpdatedAt) || 0),
+              settingsUpdatedAt: incoming.settingsUpdatedAt !== undefined
+                ? (Number(incoming.settingsUpdatedAt) || 0)
+                : (Number(state.settings.settingsUpdatedAt) || 0),
               codeMemory: incoming.codeMemory !== undefined ? (incoming.codeMemory || {}) : state.settings.codeMemory,
               clinicsWhitelist: incoming.clinicsWhitelist !== undefined ? (incoming.clinicsWhitelist || {}) : state.settings.clinicsWhitelist
             };
@@ -1460,7 +1519,7 @@
     })();
 
     // =========================================================================
-    // 4. STORAGE (LocalStorage + IndexedDB + Firebase Firestore & Auth)
+    // 4. STORAGE REPO & INDEXEDDB CACHE (ClinicsLocalDB)
     // =========================================================================
     const LS_KEYS = {
       CART: 'namathej_clinics_cart_v2',
@@ -1506,6 +1565,7 @@
       const STORE_KV = 'clinics_kv';
       const STORE_ORDERS = 'clinics_orders';
       const ITEMS_KEY = 'clinics_catalog_items';
+      const META_KEY = 'clinics_catalog_meta';
       const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 
       function openDB() {
@@ -1522,26 +1582,40 @@
         });
       }
 
-      async function getItems() {
+      async function getCatalogCache() {
         try {
           const dbInstance = await openDB();
           return await new Promise((resolve) => {
             const tx = dbInstance.transaction(STORE_KV, 'readonly');
-            const req = tx.objectStore(STORE_KV).get(ITEMS_KEY);
-            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : null);
-            req.onerror = () => resolve(null);
+            const store = tx.objectStore(STORE_KV);
+            const itemsReq = store.get(ITEMS_KEY);
+            const metaReq = store.get(META_KEY);
+            tx.oncomplete = () => {
+              const items = Array.isArray(itemsReq.result) ? itemsReq.result : null;
+              const updatedAt = Number(metaReq.result?.updatedAt) || Number(Store.getState().settings.catalogUpdatedAt) || 0;
+              const savedAt = Number(metaReq.result?.savedAt) || 0;
+              resolve({ items, updatedAt, savedAt });
+            };
+            tx.onerror = () => resolve({ items: null, updatedAt: 0, savedAt: 0 });
           });
         } catch {
-          return StorageRepo.get(LS_KEYS.FALLBACK_ITEMS, null);
+          const items = StorageRepo.get(LS_KEYS.FALLBACK_ITEMS, null);
+          const updatedAt = Number(Store.getState().settings.catalogUpdatedAt) || 0;
+          return { items: Array.isArray(items) ? items : null, updatedAt, savedAt: 0 };
         }
       }
 
-      async function setItems(items) {
+      async function setItems(items, updatedAt = null) {
+        const resolvedTs = updatedAt !== null
+          ? (Number(updatedAt) || 0)
+          : (Number(Store.getState().settings.catalogUpdatedAt) || 0);
         try {
           const dbInstance = await openDB();
           await new Promise((resolve, reject) => {
             const tx = dbInstance.transaction(STORE_KV, 'readwrite');
-            tx.objectStore(STORE_KV).put(items, ITEMS_KEY);
+            const store = tx.objectStore(STORE_KV);
+            store.put(items, ITEMS_KEY);
+            store.put({ updatedAt: resolvedTs, savedAt: Date.now() }, META_KEY);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
@@ -1555,7 +1629,9 @@
           const dbInstance = await openDB();
           await new Promise((resolve) => {
             const tx = dbInstance.transaction(STORE_KV, 'readwrite');
-            tx.objectStore(STORE_KV).delete(ITEMS_KEY);
+            const store = tx.objectStore(STORE_KV);
+            store.delete(ITEMS_KEY);
+            store.delete(META_KEY);
             tx.oncomplete = () => resolve();
             tx.onerror = () => resolve();
           });
@@ -1619,19 +1695,358 @@
         }
       }
 
-      return { getItems, setItems, clearItems, logOrder, fetchRecentOrders };
+      return { getCatalogCache, setItems, clearItems, logOrder, fetchRecentOrders };
     })();
 
-    const FirebaseCloud = (() => {
-      const SETTINGS_DOC = doc(db, 'clinics_portal', 'settings');
-      const CATALOG_DOC = doc(db, 'clinics_portal', 'catalog');
-      const ORDERS_COL = collection(db, 'clinics_orders');
+    // =========================================================================
+    // 5. CQRS LAYER A: PURE READ SERVICE (جلب نظيف بدون أي مستمعين لحظيين)
+    // =========================================================================
+    const CloudReadService = (() => {
+      const REST_BASE_URL = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+      const REST_TIMEOUT_MS = 15_000;
+
+      function markCloudSuccess() {
+        Store.dispatch({
+          type: 'SET_CLOUD_SYNC',
+          patch: { status: 'online', lastSyncedAt: Date.now(), lastError: '' }
+        });
+      }
+
+      function markCloudError(reason) {
+        Store.dispatch({
+          type: 'SET_CLOUD_SYNC',
+          patch: { status: 'degraded', lastError: reason || 'خطأ في الجلب من السحابة' }
+        });
+      }
+
+      function decodeFirestoreValue(valObj) {
+        if (!valObj || typeof valObj !== 'object') return null;
+        if ('nullValue' in valObj) return null;
+        if ('booleanValue' in valObj) return Boolean(valObj.booleanValue);
+        if ('integerValue' in valObj) return Number(valObj.integerValue);
+        if ('doubleValue' in valObj) return Number(valObj.doubleValue);
+        if ('stringValue' in valObj) return String(valObj.stringValue);
+        if ('timestampValue' in valObj) return String(valObj.timestampValue);
+        if ('arrayValue' in valObj) {
+          const arr = valObj.arrayValue?.values;
+          return Array.isArray(arr) ? arr.map(decodeFirestoreValue) : [];
+        }
+        if ('mapValue' in valObj) {
+          const fields = valObj.mapValue?.fields || {};
+          const out = {};
+          for (const [k, v] of Object.entries(fields)) {
+            out[k] = decodeFirestoreValue(v);
+          }
+          return out;
+        }
+        return null;
+      }
+
+      function decodeFirestoreDocument(docJson) {
+        if (!docJson || typeof docJson !== 'object' || !docJson.fields) return null;
+        const out = {};
+        for (const [k, v] of Object.entries(docJson.fields)) {
+          out[k] = decodeFirestoreValue(v);
+        }
+        return out;
+      }
+
+      async function fetchFirestoreDocViaRest(docPath, timeoutMs = REST_TIMEOUT_MS) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const url = `${REST_BASE_URL}/${docPath}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+
+        try {
+          const res = await fetch(url, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-store',
+            signal: controller.signal
+          });
+
+          if (res.status === 404) return null;
+          if (!res.ok) {
+            const err = new Error(`Firestore REST HTTP ${res.status}`);
+            err.status = res.status;
+            err.code = (res.status === 401 || res.status === 403) ? 'permission-denied' : 'unavailable';
+            throw err;
+          }
+
+          const json = await res.json();
+          return decodeFirestoreDocument(json);
+        } catch (err) {
+          if (err?.name === 'AbortError') {
+            const timeoutErr = new Error('انتهت مهلة الاتصال بالخادم (15 ثانية)');
+            timeoutErr.code = 'timeout';
+            throw timeoutErr;
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function assembleCatalogFromDataViaRest(data) {
+        if (!data) return { items: [], updatedAt: 0 };
+        const updatedAt = Number(data.updatedAt) || 0;
+        const chunksCount = Number(data.chunksCount) || 0;
+
+        if (chunksCount > 1) {
+          const chunkPromises = [];
+          for (let i = 0; i < chunksCount; i++) {
+            chunkPromises.push(fetchFirestoreDocViaRest(`clinics_portal/catalog_chunk_${i}`));
+          }
+          const chunkDocs = await Promise.all(chunkPromises);
+          const merged = [];
+          for (const cDoc of chunkDocs) {
+            if (cDoc && Array.isArray(cDoc.items)) {
+              merged.push(...cDoc.items);
+            }
+          }
+          return { items: merged, updatedAt };
+        }
+
+        return {
+          items: Array.isArray(data.items) ? data.items : [],
+          updatedAt
+        };
+      }
+
+      async function assembleCatalogFromDataViaSdk(data) {
+        if (!data) return { items: [], updatedAt: 0 };
+        const updatedAt = Number(data.updatedAt) || 0;
+        const chunksCount = Number(data.chunksCount) || 0;
+
+        if (chunksCount > 1) {
+          const { db, fs } = await loadFirebaseSDK();
+          const chunkRefs = [];
+          for (let i = 0; i < chunksCount; i++) {
+            chunkRefs.push(fs.getDoc(fs.doc(db, 'clinics_portal', `catalog_chunk_${i}`)));
+          }
+          const snaps = await Promise.all(chunkRefs);
+          const merged = [];
+          for (const s of snaps) {
+            if (s.exists() && Array.isArray(s.data()?.items)) {
+              merged.push(...s.data().items);
+            }
+          }
+          return { items: merged, updatedAt };
+        }
+
+        return {
+          items: Array.isArray(data.items) ? data.items : [],
+          updatedAt
+        };
+      }
+
+      // جلب خفيف جداً لمستند الإعدادات فقط (يستخدم في الفحص الذكي وعند بدء التشغيل)
+      async function fetchSettingsOnly(timeoutMs = REST_TIMEOUT_MS) {
+        try {
+          const remoteSettings = await fetchFirestoreDocViaRest('clinics_portal/settings', timeoutMs);
+          markCloudSuccess();
+          return remoteSettings;
+        } catch (restErr) {
+          const { db, fs } = await loadFirebaseSDK();
+          const settingsRef = fs.doc(db, 'clinics_portal', 'settings');
+          let setSnap;
+          try {
+            setSnap = await fs.getDoc(settingsRef);
+          } catch (err) {
+            if (err?.code === 'permission-denied') {
+              await CloudWriteService.ensureAuthReady();
+              setSnap = await fs.getDoc(settingsRef);
+            } else {
+              throw err;
+            }
+          }
+          markCloudSuccess();
+          return setSnap.exists() ? setSnap.data() : null;
+        }
+      }
+
+      // جلب كامل لقائمة الأصناف من السحابة (يُستدعى فقط عند عدم تطابق الطابع الزمني أو غياب الكاش)
+      async function fetchCatalogOnly() {
+        try {
+          const rawCatalogDoc = await fetchFirestoreDocViaRest('clinics_portal/catalog');
+          const assembled = rawCatalogDoc
+            ? await assembleCatalogFromDataViaRest(rawCatalogDoc)
+            : { items: [], updatedAt: 0 };
+          markCloudSuccess();
+          return assembled;
+        } catch (restErr) {
+          const { db, fs } = await loadFirebaseSDK();
+          const catalogRef = fs.doc(db, 'clinics_portal', 'catalog');
+          let catSnap;
+          try {
+            catSnap = await fs.getDoc(catalogRef);
+          } catch (err) {
+            if (err?.code === 'permission-denied') {
+              await CloudWriteService.ensureAuthReady();
+              catSnap = await fs.getDoc(catalogRef);
+            } else {
+              throw err;
+            }
+          }
+          const assembled = catSnap.exists()
+            ? await assembleCatalogFromDataViaSdk(catSnap.data())
+            : { items: [], updatedAt: 0 };
+          markCloudSuccess();
+          return assembled;
+        }
+      }
+
+      function haveSettingsChanged(currentSettings, incomingSettings) {
+        if (!incomingSettings) return false;
+        const scalarKeys = ['minOrder', 'maxItemQty', 'whatsappNumber', 'logoUrl', 'catalogUpdatedAt', 'settingsUpdatedAt'];
+        for (const k of scalarKeys) {
+          if (incomingSettings[k] !== undefined && String(incomingSettings[k]) !== String(currentSettings[k] ?? '')) {
+            return true;
+          }
+        }
+        const rulesChanged =
+          JSON.stringify(incomingSettings.clinicsWhitelist || {}) !== JSON.stringify(currentSettings.clinicsWhitelist || {}) ||
+          JSON.stringify(incomingSettings.codeMemory || {}) !== JSON.stringify(currentSettings.codeMemory || {});
+        return rulesChanged;
+      }
+
+      function haveRulesChanged(currentSettings, incomingSettings) {
+        if (!incomingSettings) return false;
+        return (
+          JSON.stringify(incomingSettings.clinicsWhitelist || {}) !== JSON.stringify(currentSettings.clinicsWhitelist || {}) ||
+          JSON.stringify(incomingSettings.codeMemory || {}) !== JSON.stringify(currentSettings.codeMemory || {})
+        );
+      }
+
+      /**
+       * الجلب الذكي الموحد:
+       * 1) يقرأ مستند الإعدادات المصغّر أولاً.
+       * 2) يقارن catalogUpdatedAt السحابي مع كاش IndexedDB المحلي.
+       * 3) إذا تطابق الطابع الزمني وكان الكاش ممتلئاً -> يتخطى جلب الأصناف بالكامل!
+       * 4) إذا اختلف الطابع الزمني أو طُلب تحديث قسري -> يجلب الأصناف ويحدث IndexedDB.
+       */
+      async function smartSync({ forceCatalog = false, lightweightTimeoutMs = REST_TIMEOUT_MS } = {}) {
+        const cachedMeta = await ClinicsLocalDB.getCatalogCache();
+        const cachedItems = Array.isArray(cachedMeta?.items) ? cachedMeta.items : [];
+        const cachedUpdatedAt = Number(cachedMeta?.updatedAt) || Number(Store.getState().settings.catalogUpdatedAt) || 0;
+
+        const remoteSettings = await fetchSettingsOnly(lightweightTimeoutMs);
+        const currentSettings = Store.getState().settings;
+        const remoteCatalogUpdatedAt = Number(remoteSettings?.catalogUpdatedAt) || 0;
+
+        let settingsUpdated = false;
+        let catalogUpdated = false;
+
+        if (remoteSettings && haveSettingsChanged(currentSettings, remoteSettings)) {
+          const rulesChanged = haveRulesChanged(currentSettings, remoteSettings);
+          const hasRemoteLogo = Object.prototype.hasOwnProperty.call(remoteSettings, 'logoUrl');
+          const mergedSettings = {
+            ...remoteSettings,
+            catalogUpdatedAt: remoteCatalogUpdatedAt || cachedUpdatedAt,
+            logoUrl: hasRemoteLogo ? (remoteSettings.logoUrl || '') : (currentSettings.logoUrl || '')
+          };
+          StorageRepo.set(LS_KEYS.SETTINGS, mergedSettings);
+          Store.dispatch({ type: 'MERGE_SETTINGS', patch: mergedSettings, reapplyRules: rulesChanged });
+          settingsUpdated = true;
+          if (rulesChanged) {
+            await ClinicsLocalDB.setItems(Store.getState().items, mergedSettings.catalogUpdatedAt);
+            CartActions.clampCartToAvailableStock();
+          }
+        }
+
+        const isCacheFresh =
+          !forceCatalog &&
+          cachedItems.length > 0 &&
+          cachedUpdatedAt > 0 &&
+          remoteCatalogUpdatedAt > 0 &&
+          remoteCatalogUpdatedAt === cachedUpdatedAt;
+
+        if (isCacheFresh) {
+          if (!Store.getState().isCatalogLoaded) {
+            Store.dispatch({ type: 'SET_ITEMS', items: cachedItems, markCatalogLoaded: true });
+            CartActions.clampCartToAvailableStock();
+          }
+          return {
+            skippedCatalogFetch: true,
+            settingsUpdated,
+            catalogUpdated: false,
+            updatedAt: cachedUpdatedAt
+          };
+        }
+
+        const fetchedCatalog = await fetchCatalogOnly();
+        const resolvedUpdatedAt = Number(fetchedCatalog.updatedAt) || remoteCatalogUpdatedAt || 0;
+
+        if (Array.isArray(fetchedCatalog.items)) {
+          if (resolvedUpdatedAt > 0) {
+            Store.dispatch({
+              type: 'MERGE_SETTINGS',
+              patch: { lastUpdatedAt: resolvedUpdatedAt, catalogUpdatedAt: resolvedUpdatedAt }
+            });
+            StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+          }
+
+          if (fetchedCatalog.items.length > 0 || cachedItems.length === 0) {
+            Store.dispatch({ type: 'SET_ITEMS', items: fetchedCatalog.items, markCatalogLoaded: true });
+            await ClinicsLocalDB.setItems(Store.getState().items, resolvedUpdatedAt);
+            CartActions.clampCartToAvailableStock();
+            catalogUpdated = true;
+          }
+        }
+
+        return {
+          skippedCatalogFetch: false,
+          settingsUpdated,
+          catalogUpdated,
+          updatedAt: resolvedUpdatedAt
+        };
+      }
+
+      // جلب سجل الطلبات لمرة واحدة للإدارة (بدون مستمعين)
+      async function fetchOrders(retentionMs) {
+        await CloudWriteService.ensureAuthReady();
+        const { db, fs } = await loadFirebaseSDK();
+        const ordersCol = fs.collection(db, 'clinics_orders');
+        const cutoffTs = Date.now() - retentionMs;
+        const qRef = fs.query(ordersCol, fs.orderBy('createdAt', 'desc'), fs.limit(80));
+        const snap = await fs.getDocs(qRef);
+        const valid = [];
+        const expiredRefs = [];
+
+        snap.forEach(docSnap => {
+          const data = docSnap.data() || {};
+          const ts = Number(data.createdAt) || 0;
+          if (ts > 0 && ts < cutoffTs) {
+            expiredRefs.push(docSnap.ref);
+          } else {
+            valid.push({ id: docSnap.id, ...data, createdAt: ts });
+          }
+        });
+
+        if (expiredRefs.length > 0) {
+          await Promise.allSettled(expiredRefs.map(ref => fs.deleteDoc(ref)));
+        }
+
+        markCloudSuccess();
+        return { orders: valid };
+      }
+
+      return {
+        fetchSettingsOnly,
+        fetchCatalogOnly,
+        smartSync,
+        fetchOrders,
+        markCloudError
+      };
+    })();
+
+    // =========================================================================
+    // 6. CQRS LAYER B: PURE WRITE SERVICE (كتابة صريحة فقط عند الطلب)
+    // =========================================================================
+    const CloudWriteService = (() => {
       const CHUNK_SIZE = 600;
       const SINGLE_DOC_MAX_BYTES = 750_000;
 
       let activeWriteCount = 0;
-      let lastLocalSaveTs = 0;
-      let lastAppliedCatalogTs = 0;
       let writeQueue = Promise.resolve();
 
       function getUtf8ByteLength(str) {
@@ -1661,29 +2076,6 @@
         return String(value);
       }
 
-      async function ensureAuthReady() {
-        if (auth.currentUser) return;
-        try {
-          await signInAnonymously(auth);
-        } catch (err) {
-          console.warn('Anonymous auth skipped/failed:', err?.code || err?.message);
-        }
-      }
-
-      function markCloudSuccess() {
-        Store.dispatch({
-          type: 'SET_CLOUD_SYNC',
-          patch: { status: 'online', lastSyncedAt: Date.now(), lastError: '' }
-        });
-      }
-
-      function markCloudError(reason) {
-        Store.dispatch({
-          type: 'SET_CLOUD_SYNC',
-          patch: { status: 'degraded', lastError: reason || 'خطأ في المزامنة' }
-        });
-      }
-
       function formatError(err) {
         const code = err?.code || '';
         if (code === 'permission-denied') return 'تم رفض الوصول من قواعد Firestore (permission-denied)';
@@ -1692,9 +2084,33 @@
         return err?.message || code || 'خطأ غير معروف في Firebase';
       }
 
+      function markWriteSuccess() {
+        Store.dispatch({
+          type: 'SET_CLOUD_SYNC',
+          patch: { status: 'online', lastSyncedAt: Date.now(), lastError: '' }
+        });
+      }
+
+      function markWriteError(reason) {
+        Store.dispatch({
+          type: 'SET_CLOUD_SYNC',
+          patch: { status: 'degraded', lastError: reason || 'خطأ في الحفظ السحابي' }
+        });
+      }
+
+      async function ensureAuthReady() {
+        const { auth, authApi } = await loadFirebaseSDK();
+        if (auth.currentUser) return;
+        try {
+          await authApi.signInAnonymously(auth);
+        } catch (err) {
+          console.warn('Anonymous auth skipped/failed:', err?.code || err?.message);
+        }
+      }
+
       function enqueueWrite(taskFn) {
         activeWriteCount++;
-        setSyncBanner(true, 'جاري المزامنة مع Firebase...');
+        setSyncBanner(true, 'جاري الحفظ والمزامنة مع Firebase...');
         Store.dispatch({
           type: 'SET_CLOUD_SYNC',
           patch: { status: 'syncing', pendingWrites: activeWriteCount, lastError: '' }
@@ -1706,7 +2122,7 @@
             return await taskFn();
           } catch (err) {
             const reason = formatError(err);
-            markCloudError(reason);
+            markWriteError(reason);
             console.error('Firebase write error:', err);
             return { ok: false, reason };
           }
@@ -1749,6 +2165,7 @@
 
       function buildCleanFullSettings(patch = {}) {
         const current = Store.getState().settings;
+        const nowTs = Date.now();
         const merged = {
           minOrder: Number(patch.minOrder !== undefined ? patch.minOrder : current.minOrder) || 30,
           maxItemQty: Math.max(0, Math.floor(Number(patch.maxItemQty !== undefined ? patch.maxItemQty : current.maxItemQty) || 0)),
@@ -1757,6 +2174,8 @@
           adminPass: String(patch.adminPass !== undefined ? patch.adminPass : current.adminPass || '1234'),
           logoUrl: String(patch.logoUrl !== undefined ? patch.logoUrl : current.logoUrl || ''),
           lastUpdatedAt: patch.lastUpdatedAt !== undefined ? patch.lastUpdatedAt : (current.lastUpdatedAt || ''),
+          catalogUpdatedAt: Number(patch.catalogUpdatedAt !== undefined ? patch.catalogUpdatedAt : current.catalogUpdatedAt) || 0,
+          settingsUpdatedAt: Number(patch.settingsUpdatedAt !== undefined ? patch.settingsUpdatedAt : nowTs) || nowTs,
           codeMemory: patch.codeMemory !== undefined ? (patch.codeMemory || {}) : (current.codeMemory || {}),
           clinicsWhitelist: compactWhitelistForCloud(
             patch.clinicsWhitelist !== undefined ? patch.clinicsWhitelist : (current.clinicsWhitelist || {}),
@@ -1775,62 +2194,33 @@
         return sanitizeForFirestore(merged);
       }
 
-      async function saveSettingsToCloud(patch) {
+      async function saveSettings(patch) {
+        const settingsTs = Date.now();
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { ...patch, settingsUpdatedAt: settingsTs } });
+        StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+
         return enqueueWrite(async () => {
-          await setDoc(SETTINGS_DOC, buildCleanFullSettings(patch));
-          markCloudSuccess();
+          const { db, fs } = await loadFirebaseSDK();
+          const settingsRef = fs.doc(db, 'clinics_portal', 'settings');
+          await fs.setDoc(settingsRef, buildCleanFullSettings({ ...patch, settingsUpdatedAt: settingsTs }));
+          markWriteSuccess();
           return { ok: true };
         });
       }
 
-      function subscribeSettingsRealtime(onRemoteSettings, onError) {
-        return onSnapshot(SETTINGS_DOC, (snap) => {
-          if (activeWriteCount > 0) return;
-          if (snap.exists()) {
-            markCloudSuccess();
-            onRemoteSettings(snap.data());
-          }
-        }, (err) => {
-          const msg = formatError(err);
-          markCloudError(msg);
-          if (typeof onError === 'function') onError(err, msg);
-        });
-      }
-
-      async function assembleCatalogFromData(data) {
-        if (!data) return { items: [], updatedAt: 0 };
-        const updatedAt = Number(data.updatedAt) || 0;
-        const chunksCount = Number(data.chunksCount) || 0;
-
-        if (chunksCount > 1) {
-          const chunkRefs = [];
-          for (let i = 0; i < chunksCount; i++) {
-            chunkRefs.push(getDoc(doc(db, 'clinics_portal', `catalog_chunk_${i}`)));
-          }
-          const snaps = await Promise.all(chunkRefs);
-          const merged = [];
-          for (const s of snaps) {
-            if (s.exists() && Array.isArray(s.data()?.items)) {
-              merged.push(...s.data().items);
-            }
-          }
-          return { items: merged, updatedAt };
-        }
-
-        return {
-          items: Array.isArray(data.items) ? data.items : [],
-          updatedAt
-        };
-      }
-
-      async function saveCatalogToCloud(items, updatedAt = Date.now()) {
+      async function saveCatalog(items, updatedAt = Date.now()) {
         const saveTs = Number(updatedAt) || Date.now();
-        lastLocalSaveTs = Math.max(lastLocalSaveTs, saveTs);
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { catalogUpdatedAt: saveTs, settingsUpdatedAt: saveTs } });
+        StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
 
         return enqueueWrite(async () => {
+          const { db, fs } = await loadFirebaseSDK();
+          const settingsRef = fs.doc(db, 'clinics_portal', 'settings');
+          const catalogRef = fs.doc(db, 'clinics_portal', 'catalog');
+
           let prevChunksCount = 0;
           try {
-            const prevSnap = await getDoc(CATALOG_DOC);
+            const prevSnap = await fs.getDoc(catalogRef);
             if (prevSnap.exists()) prevChunksCount = Number(prevSnap.data()?.chunksCount) || 0;
           } catch {}
 
@@ -1854,188 +2244,181 @@
           })));
 
           const byteSize = getUtf8ByteLength(JSON.stringify(sanitizedItems));
-          const batch = writeBatch(db);
+          const batch = fs.writeBatch(db);
 
           if (byteSize < SINGLE_DOC_MAX_BYTES && sanitizedItems.length <= CHUNK_SIZE) {
-            batch.set(CATALOG_DOC, {
+            batch.set(catalogRef, {
               items: sanitizedItems,
               chunksCount: 1,
               totalItems: sanitizedItems.length,
               updatedAt: saveTs
             });
             for (let i = 0; i < prevChunksCount; i++) {
-              batch.delete(doc(db, 'clinics_portal', `catalog_chunk_${i}`));
+              batch.delete(fs.doc(db, 'clinics_portal', `catalog_chunk_${i}`));
             }
           } else {
             const chunks = [];
             for (let i = 0; i < sanitizedItems.length; i += CHUNK_SIZE) {
               chunks.push(sanitizedItems.slice(i, i + CHUNK_SIZE));
             }
-            batch.set(CATALOG_DOC, {
+            batch.set(catalogRef, {
               items: [],
               chunksCount: chunks.length,
               totalItems: sanitizedItems.length,
               updatedAt: saveTs
             });
             chunks.forEach((chunk, idx) => {
-              batch.set(doc(db, 'clinics_portal', `catalog_chunk_${idx}`), { items: chunk, index: idx });
+              batch.set(fs.doc(db, 'clinics_portal', `catalog_chunk_${idx}`), { items: chunk, index: idx });
             });
             for (let i = chunks.length; i < prevChunksCount; i++) {
-              batch.delete(doc(db, 'clinics_portal', `catalog_chunk_${i}`));
+              batch.delete(fs.doc(db, 'clinics_portal', `catalog_chunk_${i}`));
             }
           }
 
+          batch.set(settingsRef, buildCleanFullSettings({ catalogUpdatedAt: saveTs, settingsUpdatedAt: saveTs }));
+
           await batch.commit();
-          lastAppliedCatalogTs = saveTs;
-          markCloudSuccess();
+          markWriteSuccess();
           return { ok: true };
         });
       }
 
-      async function fetchCatalogOnce() {
-        let setSnap;
-        let catSnap;
-        try {
-          [setSnap, catSnap] = await Promise.all([getDoc(SETTINGS_DOC), getDoc(CATALOG_DOC)]);
-        } catch (err) {
-          if (err?.code === 'permission-denied') {
-            await ensureAuthReady();
-            [setSnap, catSnap] = await Promise.all([getDoc(SETTINGS_DOC), getDoc(CATALOG_DOC)]);
-          } else {
-            throw err;
-          }
-        }
-        const remoteSettings = setSnap.exists() ? setSnap.data() : null;
-        const assembled = catSnap.exists() ? await assembleCatalogFromData(catSnap.data()) : { items: [], updatedAt: 0 };
-        lastAppliedCatalogTs = assembled.updatedAt;
-        markCloudSuccess();
-        return { remoteSettings, items: assembled.items, updatedAt: assembled.updatedAt };
-      }
-
-      function subscribeCatalogRealtime(onRemoteCatalog, onError) {
-        return onSnapshot(CATALOG_DOC, async (snap) => {
-          if (activeWriteCount > 0) return;
-          if (!snap.exists()) {
-            markCloudSuccess();
-            onRemoteCatalog([], 0);
-            return;
-          }
-          try {
-            const data = snap.data();
-            const remoteUpdatedAt = Number(data?.updatedAt) || 0;
-            if (remoteUpdatedAt > 0 && remoteUpdatedAt === lastAppliedCatalogTs) return;
-            if (remoteUpdatedAt > 0 && lastLocalSaveTs > 0 && remoteUpdatedAt < lastLocalSaveTs) return;
-
-            const assembled = await assembleCatalogFromData(data);
-            lastAppliedCatalogTs = assembled.updatedAt;
-            markCloudSuccess();
-            onRemoteCatalog(assembled.items, assembled.updatedAt);
-          } catch (err) {
-            const msg = formatError(err);
-            markCloudError(msg);
-            if (typeof onError === 'function') onError(err, msg);
-          }
-        }, (err) => {
-          const msg = formatError(err);
-          markCloudError(msg);
-          if (typeof onError === 'function') onError(err, msg);
-        });
-      }
-
-      async function logOrderToCloud(orderRecord) {
+      async function logOrder(orderRecord) {
         return enqueueWrite(async () => {
+          const { db, fs } = await loadFirebaseSDK();
+          const ordersCol = fs.collection(db, 'clinics_orders');
           const cleanOrder = sanitizeForFirestore({
             ...orderRecord,
             createdAt: orderRecord.createdAt || Date.now()
           });
-          await addDoc(ORDERS_COL, cleanOrder);
-          markCloudSuccess();
+          await fs.addDoc(ordersCol, cleanOrder);
+          markWriteSuccess();
           return { ok: true };
         });
       }
 
-      async function fetchOrdersFromCloud(retentionMs) {
-        await ensureAuthReady();
-        const cutoffTs = Date.now() - retentionMs;
-        const qRef = query(ORDERS_COL, orderBy('createdAt', 'desc'), limit(80));
-        const snap = await getDocs(qRef);
-        const valid = [];
-        const expiredRefs = [];
-
-        snap.forEach(docSnap => {
-          const data = docSnap.data() || {};
-          const ts = Number(data.createdAt) || 0;
-          if (ts > 0 && ts < cutoffTs) {
-            expiredRefs.push(docSnap.ref);
-          } else {
-            valid.push({ id: docSnap.id, ...data, createdAt: ts });
-          }
-        });
-
-        if (expiredRefs.length > 0) {
-          await Promise.allSettled(expiredRefs.map(ref => deleteDoc(ref)));
-        }
-
-        markCloudSuccess();
-        return { orders: valid };
-      }
-
-      async function loginAdminWithFirebase(email, password) {
+      async function loginAdmin(email, password) {
         try {
-          const cred = await signInWithEmailAndPassword(auth, email, password);
-          markCloudSuccess();
+          const { auth, authApi } = await loadFirebaseSDK();
+          const cred = await authApi.signInWithEmailAndPassword(auth, email, password);
+          markWriteSuccess();
           return { ok: true, email: cred.user?.email || email };
         } catch (err) {
           return { ok: false, code: err?.code || '', reason: formatError(err) };
         }
       }
 
-      async function logoutAdminFromFirebase() {
-        try { await signOut(auth); } catch {}
+      async function logoutAdmin() {
+        try {
+          const { auth, authApi } = await loadFirebaseSDK();
+          await authApi.signOut(auth);
+        } catch {}
       }
 
-      function subscribeAuthState(cb) {
-        return onAuthStateChanged(auth, (user) => cb(user), () => cb(null));
+      async function syncInitialAuthSession() {
+        try {
+          const { auth } = await loadFirebaseSDK();
+          const user = auth.currentUser;
+          if (user && !user.isAnonymous && user.email) {
+            Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: true, adminEmail: user.email });
+          }
+        } catch {}
       }
 
       async function testConnection() {
         try {
           await ensureAuthReady();
-          const probeRef = doc(db, 'clinics_portal', '_connection_probe');
-          await setDoc(probeRef, { checkedAt: Date.now() }, { merge: true });
-          const checkSnap = await getDoc(probeRef);
+          const { db, fs } = await loadFirebaseSDK();
+          const probeRef = fs.doc(db, 'clinics_portal', '_connection_probe');
+          await fs.setDoc(probeRef, { checkedAt: Date.now() }, { merge: true });
+          const checkSnap = await fs.getDoc(probeRef);
           if (!checkSnap.exists()) {
-            markCloudError('فشل التحقق من القراءة في Firestore');
+            markWriteError('فشل التحقق من القراءة في Firestore');
             return { ok: false, message: 'فشل التحقق من القراءة في Firestore' };
           }
-          await deleteDoc(probeRef).catch(() => {});
-          markCloudSuccess();
-          return { ok: true, message: 'اتصال Firebase Firestore شغال بنجاح (قراءة وكتابة)' };
+          await fs.deleteDoc(probeRef).catch(() => {});
+          markWriteSuccess();
+          return { ok: true, message: 'اتصال Firebase Firestore شغال بنجاح (قراءة وكتابة منفصلة ونظيفة)' };
         } catch (err) {
           const reason = formatError(err);
-          markCloudError(reason);
+          markWriteError(reason);
           return { ok: false, message: `فشل الاتصال بـ Firebase: ${reason}` };
         }
       }
 
       return {
+        isBusy: () => activeWriteCount > 0,
         ensureAuthReady,
-        saveSettingsToCloud,
-        subscribeSettingsRealtime,
-        saveCatalogToCloud,
-        fetchCatalogOnce,
-        subscribeCatalogRealtime,
-        logOrderToCloud,
-        fetchOrdersFromCloud,
-        loginAdminWithFirebase,
-        logoutAdminFromFirebase,
-        subscribeAuthState,
+        saveSettings,
+        saveCatalog,
+        logOrder,
+        loginAdmin,
+        logoutAdmin,
+        syncInitialAuthSession,
         testConnection
       };
     })();
 
     // =========================================================================
-    // 5. UI UTILITIES & MICRO-FX
+    // 7. LIGHTWEIGHT TAB-RETURN SMART CHECK (فحص ذكي خفيف عند العودة للتبويب)
+    // =========================================================================
+    const TabVisibilitySync = (() => {
+      const COOLDOWN_MS = 25_000; // حد أدنى 25 ثانية بين كل فحص تلقائي عند العودة للتبويب
+      let lastCheckTs = 0;
+      let isChecking = false;
+
+      function markCheckedNow() {
+        lastCheckTs = Date.now();
+      }
+
+      async function runLightweightTabCheck(triggerSource = 'visibilitychange') {
+        if (document.visibilityState === 'hidden') return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        if (isChecking || CloudWriteService.isBusy()) return;
+
+        const now = Date.now();
+        if (now - lastCheckTs < COOLDOWN_MS) return;
+
+        isChecking = true;
+        lastCheckTs = now;
+
+        try {
+          const result = await CloudReadService.smartSync({
+            forceCatalog: false,
+            lightweightTimeoutMs: 8_000
+          });
+
+          if (result.catalogUpdated) {
+            showToast('تم تحديث قائمة الأصناف بأحدث نسخة متوفرة', 'info');
+          } else if (result.settingsUpdated && triggerSource !== 'boot') {
+            showToast('تم تحديث إعدادات البوابة', 'info');
+          }
+        } catch {
+          // فحص صامت عند العودة للتبويب: لا نزعج المستخدم بأخطاء عابرة إذا كان لديه كاش محلي يعمل
+        } finally {
+          isChecking = false;
+        }
+      }
+
+      function init() {
+        markCheckedNow();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            runLightweightTabCheck('visibilitychange');
+          }
+        });
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) {
+            runLightweightTabCheck('pageshow');
+          }
+        });
+      }
+
+      return { init, markCheckedNow, runLightweightTabCheck };
+    })();
+
+    // =========================================================================
+    // 8. UI UTILITIES & MICRO-FX
     // =========================================================================
     const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, m => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2176,7 +2559,7 @@
     })();
 
     // =========================================================================
-    // 6. EXCEL PARSER
+    // 9. EXCEL PARSER
     // =========================================================================
     const ExcelParser = (() => {
       function parseHtmlOrXmlTableRows(text) {
@@ -2271,13 +2654,17 @@
       }
 
       function readExcelSheets(file) {
-        return new Promise((resolve, reject) => {
+        return new Promise(async (resolve, reject) => {
+          try {
+            await ensureXlsxLoaded().catch(() => null);
+          } catch {}
+
           const reader = new FileReader();
           reader.onload = (e) => {
             const buffer = e.target.result;
             const uint8 = new Uint8Array(buffer);
 
-            if (typeof XLSX === 'undefined') {
+            if (typeof window.XLSX === 'undefined') {
               try {
                 const text = new TextDecoder('utf-8').decode(uint8);
                 const htmlSheets = parseHtmlOrXmlTableRows(text);
@@ -2289,7 +2676,7 @@
             }
 
             try {
-              const workbook = XLSX.read(uint8, {
+              const workbook = window.XLSX.read(uint8, {
                 type: 'array',
                 cellDates: false,
                 cellStyles: false,
@@ -2334,7 +2721,13 @@
         return sheets[0]?.rows || [];
       }
 
-      function downloadTemplate(type = 'items') {
+      async function downloadTemplate(type = 'items') {
+        try {
+          await ensureXlsxLoaded();
+        } catch (err) {
+          showToast(err?.message || 'تعذر تحميل مكتبة Excel لتصدير القالب', 'error');
+          return;
+        }
         const isClinicsFilter = type === 'clinics_filter';
         const wsData = isClinicsFilter
           ? [
@@ -2350,9 +2743,9 @@
               ['CL-205', 'ASPIRIN 100MG TABLETS', 'مستودع نماذج التميز', '12/2027', 2.25, 5, 4, 120],
               ['PH-999', 'PANADOL ADVANCE 500MG (صيدليات)', 'مستودع عبر البلاد', '08/2028', 1.85, 25, 4, 180]
             ];
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(wsData), isClinicsFilter ? 'ClinicsWhitelist' : 'AllItems');
-        XLSX.writeFile(wb, isClinicsFilter ? 'Tasnifat_Al_Eyadat_Template.xlsx' : 'Namathej_All_Items_Template.xlsx');
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(wsData), isClinicsFilter ? 'ClinicsWhitelist' : 'AllItems');
+        window.XLSX.writeFile(wb, isClinicsFilter ? 'Tasnifat_Al_Eyadat_Template.xlsx' : 'Namathej_All_Items_Template.xlsx');
       }
 
       function isIgnoredSheetName(name) {
@@ -2649,7 +3042,7 @@
     })();
 
     // =========================================================================
-    // 7. CART ACTIONS
+    // 10. CART ACTIONS
     // =========================================================================
     const CartActions = (() => {
       function clampCartToAvailableStock() {
@@ -2743,7 +3136,7 @@
     })();
 
     // =========================================================================
-    // 8. STORE VIEW
+    // 11. STORE VIEW
     // =========================================================================
     const StoreView = (() => {
       const WAREHOUSE_PAGE_SIZE = 70;
@@ -3002,7 +3395,7 @@
             <div class="bg-white rounded-2xl p-6 text-center space-y-2 border border-gray-200">
               <p class="text-xs font-extrabold text-gray-700">${cloudErr ? 'تعذر جلب الأصناف من السحابة' : hasWhitelist && state.items.length > 0 ? 'لا توجد أصناف مطابقة بين القائمة الشاملة وملف بنود العيادات' : 'لا توجد أصناف عيادات معروضة حالياً'}</p>
               ${cloudErr ? `<p class="text-[11px] text-rose-600 font-bold">${escapeHtml(cloudErr)}</p>` : ''}
-              <p class="text-[11px] text-gray-500">اضغط على <strong>تحديث</strong> في الأعلى لإعادة المزامنة أو افتح لوحة <strong>الإدارة</strong>.</p>
+              <p class="text-[11px] text-gray-500">اضغط على <strong>تحديث</strong> في الأعلى لإعادة الجلب أو افتح لوحة <strong>الإدارة</strong>.</p>
               <div class="pt-1">
                 <button type="button" data-action="refresh-catalog" class="touch-fast btn-tactile px-4 py-1.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-extrabold">🔄 إعادة محاولة الجلب من Firebase</button>
               </div>
@@ -3090,31 +3483,18 @@
         iconEl?.classList.add('animate-spin');
         if (btnEl) btnEl.disabled = true;
         try {
-          const fetched = await FirebaseCloud.fetchCatalogOnce();
-          if (fetched.remoteSettings) {
-            const currentLogo = Store.getState().settings.logoUrl;
-            const hasRemoteLogo = Object.prototype.hasOwnProperty.call(fetched.remoteSettings, 'logoUrl');
-            const merged = {
-              ...fetched.remoteSettings,
-              logoUrl: hasRemoteLogo ? (fetched.remoteSettings.logoUrl || '') : (currentLogo || '')
-            };
-            StorageRepo.set(LS_KEYS.SETTINGS, merged);
-            Store.dispatch({ type: 'MERGE_SETTINGS', patch: merged, reapplyRules: true });
-          }
-          if (Array.isArray(fetched.items)) {
-            if (fetched.updatedAt) {
-              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: fetched.updatedAt } });
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-            }
-            Store.dispatch({ type: 'SET_ITEMS', items: fetched.items, markCatalogLoaded: true });
-            await ClinicsLocalDB.setItems(Store.getState().items);
-            CartActions.clampCartToAvailableStock();
-          }
+          TabVisibilitySync.markCheckedNow();
+          const result = await CloudReadService.smartSync({ forceCatalog: false });
           Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-          showToast('تم تحديث القائمة من السحابة', 'success');
+          showToast(
+            result.skippedCatalogFetch
+              ? 'الأصناف محدثة بالفعل (تم العرض من كاش IndexedDB)'
+              : 'تم تحديث القائمة وحفظها في كاش IndexedDB',
+            'success'
+          );
         } catch (err) {
           const msg = err?.message || 'تعذر التحديث الآن';
-          Store.dispatch({ type: 'SET_CLOUD_SYNC', patch: { status: 'degraded', lastError: msg } });
+          CloudReadService.markCloudError(msg);
           Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
           showToast(msg, 'error');
         } finally {
@@ -3232,7 +3612,7 @@
     })();
 
     // =========================================================================
-    // 9. CART SHEET & BOTTOM BAR
+    // 12. CART SHEET & BOTTOM BAR
     // =========================================================================
     const CartSheetView = (() => {
       let wasMinOrderMet = false;
@@ -3467,7 +3847,7 @@
     })();
 
     // =========================================================================
-    // 10. CHECKOUT VIEW
+    // 13. CHECKOUT VIEW (عملية كتابة صريحة للطلب)
     // =========================================================================
     const CheckoutView = (() => {
       function saveClinicProfile() {
@@ -3683,7 +4063,7 @@
             };
 
             await ClinicsLocalDB.logOrder(orderRecord);
-            await FirebaseCloud.logOrderToCloud(orderRecord);
+            await CloudWriteService.logOrder(orderRecord);
             checkRestoreBanner();
           }
         });
@@ -3693,10 +4073,13 @@
     })();
 
     // =========================================================================
-    // 11. ADMIN VIEW
+    // 14. ADMIN VIEW (قراءة عند الطلب + كتابة صريحة عبر CloudWriteService)
     // =========================================================================
     const AdminView = (() => {
       function openModal() {
+        CloudWriteService.syncInitialAuthSession().catch(() => {});
+        ensureXlsxLoaded().catch(() => {});
+
         const state = Store.getState();
         if (state.auth.isAdminAuthenticated) {
           showDashboard();
@@ -3726,7 +4109,7 @@
 
         if (loginInput.includes('@')) {
           setSyncBanner(true, 'جاري التحقق من حساب Firebase Auth...');
-          const res = await FirebaseCloud.loginAdminWithFirebase(loginInput, pass);
+          const res = await CloudWriteService.loginAdmin(loginInput, pass);
           setSyncBanner(false);
           if (res.ok) {
             Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: true, adminEmail: res.email });
@@ -3751,7 +4134,7 @@
       }
 
       async function logout() {
-        await FirebaseCloud.logoutAdminFromFirebase();
+        await CloudWriteService.logoutAdmin();
         Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: false, adminEmail: '' });
         exitDashboard();
         showToast('تم تسجيل الخروج', 'info');
@@ -3784,6 +4167,9 @@
         renderItemsList();
         renderSuspendedRows();
         updateCloudIndicatorUI();
+
+        // جلب ذكي نظيف لمرة واحدة عند فتح لوحة الإدارة
+        CloudReadService.smartSync({ forceCatalog: false }).catch(() => {});
       }
 
       function updateStatsBar() {
@@ -3997,7 +4383,7 @@
         Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: nextCodeMemory } });
         Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: nextPending, suspendedRows: nextSuspended } });
         StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-        FirebaseCloud.saveSettingsToCloud({ codeMemory: nextCodeMemory });
+        CloudWriteService.saveSettings({ codeMemory: nextCodeMemory });
         renderSuspendedRows();
         renderCatalogImportPreview();
         showToast(`تم اعتماد الصنف (${code})`, 'success');
@@ -4008,659 +4394,582 @@
         const q = (document.getElementById('admin-item-search')?.value || '').trim().toLowerCase();
         const filtered = state.items.filter(it =>
           !q || it.name.toLowerCase().includes(q) || String(it.code).toLowerCase().includes(q) || (it.warehouse || '').toLowerCase().includes(q)
-        ).slice(0, 80);
+        );
+        const container = document.getElementById('admin-items-list');
 
-        document.getElementById('admin-items-list').innerHTML = filtered.map(it => {
-          const t = Domain.normalizeTaxPercent(it.tax);
-          const s = Domain.normalizeStockValue(it.stock);
-          const maxCap = Number(it.maxOrderQty || 0) > 0 ? Math.floor(Number(it.maxOrderQty)) : null;
-          const isExcluded = Boolean(it.excludedByClinicFilter);
-          const beforePrice = Domain.round3(it.price || 0);
-          const afterPrice = Domain.calcDiscountedUnitPrice(beforePrice, it.bonus);
+        if (filtered.length === 0) {
+          container.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">لا توجد أصناف</p>`;
+          return;
+        }
 
-          return `
-            <div class="py-2 flex items-center justify-between gap-2 ${isExcluded ? 'opacity-55 bg-gray-50 px-2 rounded-xl' : ''}">
-              <div class="min-w-0 flex-1">
-                <p class="font-en text-[11.5px] font-bold text-gray-900 truncate" dir="ltr" style="text-align:right">${escapeHtml(it.name)}</p>
-                <p class="text-[10.5px] text-gray-500">#${escapeHtml(it.code)} • ${escapeHtml(it.warehouse)} • ${Domain.formatJOD(beforePrice)} → ${Domain.formatJOD(afterPrice)} د${t > 0 ? ` • ضريبة ${t}%` : ''}${s !== null ? ` • متوفر: ${s}` : ''}${maxCap !== null ? ` • حد أقصى: ${maxCap}` : ''}</p>
+        container.innerHTML = filtered.slice(0, 120).map(item => `
+          <div class="py-2 flex items-center justify-between gap-2 ${item.isHidden ? 'opacity-50' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="font-en text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">#${escapeHtml(item.code)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#1E3A8A]">${escapeHtml(item.warehouse)}</span>
+                ${item.excludedByClinicFilter ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">مستثنى (صيدليات)</span>` : ''}
+                ${item.maxOrderQty ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">حد أقصى: ${item.maxOrderQty}</span>` : ''}
+                <span class="text-[10.5px] font-bold text-[#1E3A8A]">${Domain.formatJOD(item.price)} د</span>
               </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-action="toggle-item-prop" data-item-id="${escapeHtml(it.id)}" data-prop="isFlashSale" class="touch-fast btn-tactile px-2 py-1 rounded-lg text-[10px] font-extrabold border ${it.isFlashSale ? 'bg-amber-500 text-white border-amber-500' : 'bg-gray-50 text-gray-600 border-gray-200'}">⚡ عرض</button>
-                <button type="button" data-action="toggle-item-prop" data-item-id="${escapeHtml(it.id)}" data-prop="isHidden" ${isExcluded ? 'disabled' : ''} class="touch-fast btn-tactile px-2 py-1 rounded-lg text-[10px] font-bold border ${it.isHidden ? 'bg-rose-600 text-white border-rose-600' : 'bg-gray-50 text-gray-600 border-gray-200'}">${isExcluded ? 'مستثنى' : it.isHidden ? 'مخفي' : 'ظاهر'}</button>
-              </div>
+              <p class="font-en text-[11px] font-bold text-gray-900 truncate mt-0.5" dir="ltr" style="text-align:right">${escapeHtml(item.name)}</p>
             </div>
-          `;
-        }).join('');
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-action="toggle-item-flag" data-item-id="${escapeHtml(item.id)}" data-flag="isFlashSale" class="touch-fast btn-tactile px-2 py-1 rounded-lg text-[10.5px] font-extrabold border ${item.isFlashSale ? 'bg-amber-400 text-gray-950 border-amber-500' : 'bg-gray-50 text-gray-500 border-gray-200'}">⚡</button>
+              <button type="button" data-action="toggle-item-flag" data-item-id="${escapeHtml(item.id)}" data-flag="isHidden" class="touch-fast btn-tactile px-2 py-1 rounded-lg text-[10.5px] font-bold border ${item.isHidden ? 'bg-rose-600 text-white border-rose-600' : 'bg-gray-50 text-gray-600 border-gray-200'}">
+                ${item.isHidden ? 'مخفي' : 'ظاهر'}
+              </button>
+            </div>
+          </div>
+        `).join('');
       }
 
-      const autoSaveCodeMemory = debounce(async () => {
+      async function saveCodeMemory() {
         const state = Store.getState();
-        StorageRepo.set(LS_KEYS.SETTINGS, state.settings);
-        await ClinicsLocalDB.setItems(state.items);
-        await Promise.all([
-          FirebaseCloud.saveSettingsToCloud({ codeMemory: state.settings.codeMemory || {} }),
-          FirebaseCloud.saveCatalogToCloud(state.items, Date.now())
-        ]);
-      }, 900);
-
-      function toggleItemPropertyById(itemId, prop) {
-        const state = Store.getState();
-        const item = state.itemsById.get(itemId);
-        if (!item || (prop === 'isHidden' && item.excludedByClinicFilter)) return;
-
-        const nextState = !item[prop];
-        const targetCode = item.canonicalId || Domain.normalizeCodeKey(item.code);
-
-        state.items.forEach(it => {
-          if ((it.canonicalId || Domain.normalizeCodeKey(it.code)) === targetCode && !it.excludedByClinicFilter) {
-            it[prop] = nextState;
-          }
+        const memory = { ...(state.settings.codeMemory || {}) };
+        state.items.forEach(item => {
+          const origWh = item.originalWarehouse || item.warehouse || 'قسم المستلزمات الطبية';
+          const whCodeKey = Domain.getWarehouseCodeKey(item.code, origWh);
+          memory[whCodeKey] = {
+            ...(memory[whCodeKey] || {}),
+            isFlashSale: Boolean(item.isFlashSale),
+            isHidden: Boolean(item.isHidden)
+          };
         });
-
-        const origWh = item.originalWarehouse || item.warehouse;
-        const whCodeKey = Domain.getWarehouseCodeKey(targetCode, origWh);
-        const nextCodeMemory = {
-          ...(state.settings.codeMemory || {}),
-          [whCodeKey]: { ...(state.settings.codeMemory?.[whCodeKey] || {}), [prop]: nextState }
-        };
-
-        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: nextCodeMemory } });
-        Store.dispatch({ type: 'REBUILD_INDEXES' });
-        renderItemsList();
-        autoSaveCodeMemory();
+        const nowTs = Date.now();
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: memory, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
+        StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+        await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+        await CloudWriteService.saveSettings({ codeMemory: memory, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs });
+        await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+        showToast('تم حفظ ومزامنة تعديلات الأصناف مع Firebase', 'success');
       }
 
       async function loadOrders() {
-        const listEl = document.getElementById('admin-orders-list');
-        listEl.innerHTML = `<p class="text-center text-gray-400 py-5">جاري تحميل الطلبات...</p>`;
+        const container = document.getElementById('admin-orders-list');
+        container.innerHTML = `<p class="text-center text-gray-500 py-6">جاري جلب سجل الطلبات...</p>`;
         const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
 
+        let orders = [];
+        let sourceLabel = 'سحابة Firebase';
         try {
+          const cloudRes = await CloudReadService.fetchOrders(SIXTY_DAYS_MS);
+          orders = cloudRes.orders || [];
+        } catch {
           const localRes = await ClinicsLocalDB.fetchRecentOrders();
-          let orders = localRes.orders;
+          orders = localRes.orders || [];
+          sourceLabel = 'النسخة المحلية';
+        }
 
-          try {
-            const cloudRes = await FirebaseCloud.fetchOrdersFromCloud(SIXTY_DAYS_MS);
-            if (cloudRes.orders.length > 0) {
-              const mapByKey = new Map();
-              [...cloudRes.orders, ...localRes.orders].forEach(o => {
-                const k = `${o.clinicName || ''}_${o.createdAt || 0}_${o.totalAmount || 0}`;
-                if (!mapByKey.has(k)) mapByKey.set(k, o);
-              });
-              orders = Array.from(mapByKey.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            }
-          } catch {}
+        if (orders.length === 0) {
+          container.innerHTML = `<p class="text-center text-gray-500 py-6">لا توجد طلبات مسجلة خلال آخر 60 يوماً</p>`;
+          return;
+        }
 
-          if (orders.length === 0) {
-            listEl.innerHTML = `<p class="text-center text-gray-400 py-6">لا توجد طلبات مسجلة حتى الآن</p>`;
-            return;
-          }
-
-          listEl.innerHTML = orders.map(o => {
-            const orderId = o.id;
-            const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('ar-JO', {
-              year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
-            }) : '';
-            const itemsList = Array.isArray(o.items) ? o.items : [];
-
+        container.innerHTML = `
+          <div class="text-[10.5px] font-bold text-gray-500 px-1">عرض ${orders.length} طلب (${sourceLabel})</div>
+          ${orders.map(o => {
+            const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('ar-JO') : 'حديث';
+            const itemsListHtml = (o.items || []).map(it =>
+              `<div class="flex justify-between py-0.5 text-[10.5px]"><span>${escapeHtml(it.name)} (×${it.qty})</span><span class="font-bold">${Domain.formatJOD(it.lineTotal)} د</span></div>`
+            ).join('');
             return `
-              <div class="rounded-2xl bg-gray-50 border border-gray-200 overflow-hidden">
-                <button type="button" data-action="toggle-order-details" data-order-id="${escapeHtml(orderId)}" class="touch-fast w-full p-3 text-right flex flex-wrap items-center justify-between gap-2 hover:bg-gray-100/70">
-                  <div class="min-w-0 flex-1 space-y-0.5">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="font-extrabold text-xs text-gray-900">${escapeHtml(o.clinicName || 'عيادة')}</span>
-                      ${o.requesterName ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#1E3A8A]">${escapeHtml(o.requesterName)}</span>` : ''}
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] text-gray-600">
-                      <span dir="ltr" class="font-en">${escapeHtml(o.clinicPhone || '')}</span>
-                      <span>•</span>
-                      <span>${o.itemCount || itemsList.length} أصناف</span>
-                      <span>•</span>
-                      <span>${dateStr}</span>
-                    </div>
+              <div class="border border-gray-200 rounded-xl p-2.5 space-y-1.5 bg-gray-50/70">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-extrabold text-gray-900">${escapeHtml(o.clinicName || 'عيادة')} • <span class="text-[#1E3A8A]">${escapeHtml(o.requesterName || '')}</span></h4>
+                    <p class="text-[10.5px] text-gray-500">${escapeHtml(o.clinicPhone || '')} • ${dateStr}</p>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-xs font-black text-[#1E3A8A]">${Domain.formatJOD(o.totalAmount)} د.أ</span>
-                    <span data-order-arrow="${escapeHtml(orderId)}" class="text-[10px] text-gray-500">▼</span>
-                  </div>
-                </button>
-
-                <div data-order-panel="${escapeHtml(orderId)}" class="hidden border-t border-gray-200 bg-white p-3 space-y-2">
-                  ${o.notes ? `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[10.5px] text-amber-950"><strong>ملاحظات:</strong> ${escapeHtml(o.notes)}</div>` : ''}
-                  <div class="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
-                    ${itemsList.map((it, idx) => `
-                      <div class="p-2 flex items-center justify-between gap-2">
-                        <div class="min-w-0 flex-1">
-                          <p class="font-en text-[11px] font-bold text-gray-900 break-words" dir="ltr" style="text-align:right">${idx + 1}. ${escapeHtml(it.name)}</p>
-                          <p class="text-[10px] text-gray-500">#${escapeHtml(it.code)} • الكمية: <strong>${it.qty}</strong> × ${Domain.formatJOD(Domain.calcDiscountedUnitPrice(it.price, it.bonus))} د</p>
-                        </div>
-                        <span class="font-black text-[11px] text-[#1E3A8A] shrink-0">${Domain.formatJOD(it.lineTotal)} د.أ</span>
-                      </div>
-                    `).join('')}
-                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-blue-100 text-[#1E3A8A] font-black">${Domain.formatJOD(o.totalAmount)} د.أ</span>
                 </div>
+                <div class="bg-white rounded-lg p-2 border border-gray-100 divide-y divide-gray-50">${itemsListHtml}</div>
               </div>
             `;
-          }).join('');
-        } catch {
-          listEl.innerHTML = `<p class="text-center text-rose-500 py-6">تعذر تحميل سجل الطلبات</p>`;
-        }
+          }).join('')}
+        `;
       }
 
-      function mergeWhitelists(baseMap = {}, incomingMap = {}) {
-        const merged = {};
-        const addSource = (src) => {
-          for (const [code, val] of Object.entries(src || {})) {
-            const cleanCode = Domain.normalizeCodeKey(code);
-            if (!cleanCode) continue;
-            const arr = Array.isArray(val) ? val : [val];
-            if (!merged[cleanCode]) merged[cleanCode] = [];
-            for (const item of arr) {
-              if (!item) continue;
-              const category = String(item.category || 'مستلزمات العيادات العامة').trim();
-              const parsedMax = Number(item.maxQty || 0);
-              const maxQty = Number.isFinite(parsedMax) && parsedMax > 0 ? Math.floor(parsedMax) : null;
-              const existingIdx = merged[cleanCode].findIndex(ex => String(ex.category || '').toLowerCase() === category.toLowerCase());
-              if (existingIdx === -1) {
-                merged[cleanCode].push({
-                  code: cleanCode,
-                  category,
-                  name: String(item.name || '').trim(),
-                  maxQty
-                });
-              } else if (maxQty !== null) {
-                merged[cleanCode][existingIdx].maxQty = maxQty;
+      async function compressLogoImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX_DIM = 220;
+              let w = img.width;
+              let h = img.height;
+              if (w > MAX_DIM || h > MAX_DIM) {
+                if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+                else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
               }
-            }
-          }
-        };
-        addSource(baseMap);
-        addSource(incomingMap);
-        return merged;
-      }
-
-      function compressLogoImage(img, maxDim, mimeType, quality) {
-        const canvas = document.createElement('canvas');
-        let { width, height } = img;
-        if (!width || !height) return '';
-        if (width > height && width > maxDim) {
-          height = Math.max(1, Math.round((height * maxDim) / width));
-          width = maxDim;
-        } else if (height > maxDim) {
-          width = Math.max(1, Math.round((width * maxDim) / height));
-          height = maxDim;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        return canvas.toDataURL(mimeType, quality);
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+            img.src = ev.target.result;
+          };
+          reader.onerror = () => reject(new Error('فشل تحميل الملف'));
+          reader.readAsDataURL(file);
+        });
       }
 
       function bindDelegatedListeners() {
-        document.addEventListener('pointerdown', (event) => {
-          const globalBtn = event.target.closest('#view-checkout .btn-tactile, #view-admin .btn-tactile, #admin-login-modal .btn-tactile');
-          if (globalBtn && !globalBtn.disabled) {
-            MicroFX.pulseTactileButton(globalBtn);
-            MicroFX.spawnTouchRipple(globalBtn, event.clientX, event.clientY);
-            MicroFX.triggerHaptic(10);
-          }
-        }, { passive: true });
-
-        const modalEl = document.getElementById('admin-login-modal');
-        const adminViewEl = document.getElementById('view-admin');
-        const debouncedAdminSearch = debounce(() => renderItemsList(), 150);
-
-        modalEl.addEventListener('click', (event) => {
-          if (event.target === modalEl) { closeModal(); return; }
+        document.getElementById('admin-login-modal').addEventListener('click', (event) => {
           const trigger = event.target.closest('[data-action]');
           if (!trigger) return;
           if (trigger.dataset.action === 'close-admin-modal') closeModal();
           if (trigger.dataset.action === 'submit-admin-login') submitLogin();
         });
 
-        modalEl.addEventListener('keydown', (event) => {
-          if (event.target.dataset.action === 'login-pass-input' && event.key === 'Enter') {
+        document.getElementById('admin-login-pass').addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
             event.preventDefault();
             submitLogin();
           }
         });
 
-        adminViewEl.addEventListener('input', (event) => {
-          if (event.target.dataset.action === 'admin-item-search') debouncedAdminSearch();
-        });
+        const adminEl = document.getElementById('view-admin');
 
-        adminViewEl.addEventListener('change', async (event) => {
-          const target = event.target;
-          const action = target.dataset.action;
-          if (!action) return;
-
-          if (action === 'upload-catalog-excel') {
-            const file = target.files?.[0];
-            if (!file) return;
-            try {
-              const rows = await ExcelParser.readExcelRows(file);
-              const { parsed, suspended } = ExcelParser.parseCatalogRows(rows, Store.getState().settings.codeMemory);
-
-              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: parsed, suspendedRows: suspended } });
-              renderCatalogImportPreview();
-              document.getElementById('excel-import-preview').classList.remove('hidden');
-              renderSuspendedRows();
-              showToast('تم تحليل ملف Excel — اضغط اعتماد للحفظ', 'success');
-            } catch (err) {
-              console.error('Excel catalog upload error:', err);
-              showToast(err?.message || 'حدث خطأ أثناء قراءة ملف Excel', 'error');
-            } finally {
-              target.value = '';
-            }
-            return;
-          }
-
-          if (action === 'upload-clinics-filter-excel') {
-            const file = target.files?.[0];
-            if (!file) return;
-            try {
-              const sheets = await ExcelParser.readExcelSheets(file);
-              const { parsedMap, flatEntries, validCount } = ExcelParser.parseClinicsWhitelistSheets(sheets);
-              if (validCount === 0) {
-                showToast('لم يتم العثور على صفوف صالحة في ملف البنود', 'error');
-                return;
-              }
-
-              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: parsedMap } });
-              const uniqueCodesCount = Object.keys(parsedMap).length;
-              const categoriesCount = new Set(flatEntries.map(x => x.category)).size;
-              const multiCount = Object.values(parsedMap).filter(arr => arr.length > 1).length;
-
-              document.getElementById('clinics-filter-preview-stats').textContent =
-                `تمت قراءة ${validCount} ربط بند لـ ${uniqueCodesCount} صنف موزعة على ${categoriesCount} بند${multiCount > 0 ? ` (${multiCount} صنف متكرر في أكثر من بند)` : ''}.`;
-
-              document.getElementById('clinics-filter-preview-table').innerHTML = flatEntries.slice(0, 45).map(entry => {
-                const countForCode = (parsedMap[entry.code] || []).length;
-                return `
-                  <div class="px-3 py-1.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0 flex-1 truncate">
-                      <span class="font-en font-bold text-indigo-800">#${escapeHtml(entry.code)}</span>
-                      <span class="text-gray-700 mr-1">${escapeHtml(entry.name || '')}</span>
-                      ${entry.maxQty ? `<span class="mr-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[9.5px] font-extrabold">حد أقصى: ${entry.maxQty}</span>` : ''}
-                      ${countForCode > 1 ? `<span class="mr-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">${countForCode} بنود</span>` : ''}
-                    </div>
-                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#1E3A8A] text-[10px] font-bold shrink-0 max-w-[48%] truncate" title="${escapeHtml(entry.category)}">${escapeHtml(entry.category)}</span>
-                  </div>
-                `;
-              }).join('');
-
-              document.getElementById('clinics-filter-preview').classList.remove('hidden');
-              showToast(`تم تحليل ${validCount} سجل بند للعيادات`, 'success');
-            } catch (err) {
-              console.error('Clinics filter upload error:', err);
-              showToast(err?.message || 'حدث خطأ أثناء قراءة ملف البنود', 'error');
-            } finally {
-              target.value = '';
-            }
-            return;
-          }
-
-          if (action === 'upload-logo-file') {
-            const file = target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onerror = () => showToast('تعذر قراءة ملف الصورة المختار', 'error');
-            reader.onload = (e) => {
-              const img = new Image();
-              img.onerror = () => showToast('صيغة الصورة غير مدعومة، يرجى اختيار PNG أو JPG أو WebP', 'error');
-              img.onload = async () => {
-                try {
-                  let logoUrl = compressLogoImage(img, 128, 'image/webp', 0.80);
-                  if (!logoUrl || logoUrl.length > 45_000) {
-                    logoUrl = compressLogoImage(img, 96, 'image/jpeg', 0.72);
-                  }
-                  if (!logoUrl || !logoUrl.startsWith('data:image/')) {
-                    showToast('تعذر معالجة الصورة، جرب صورة أخرى', 'error');
-                    return;
-                  }
-
-                  Store.dispatch({ type: 'MERGE_SETTINGS', patch: { logoUrl } });
-                  updateLogoPreviewUI();
-                  StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-
-                  const cloudRes = await FirebaseCloud.saveSettingsToCloud({ logoUrl });
-                  showToast(
-                    cloudRes.ok ? 'تم رفع وحفظ شعار المستودع بنجاح' : `تم حفظ الشعار محلياً (${cloudRes.reason})`,
-                    cloudRes.ok ? 'success' : 'info'
-                  );
-                } catch {
-                  showToast('حدث خطأ أثناء معالجة الشعار', 'error');
-                }
-              };
-              img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            target.value = '';
-            return;
-          }
-
-          if (action === 'import-backup-json') {
-            const file = target.files?.[0];
-            if (!file) return;
-            try {
-              const backup = JSON.parse(await file.text());
-              if (!backup || !Array.isArray(backup.items)) {
-                showToast('ملف النسخة الاحتياطية غير صالح', 'error');
-                return;
-              }
-              setSyncBanner(true, 'جاري استيراد النسخة الاحتياطية...');
-              if (backup.settings) {
-                Store.dispatch({ type: 'MERGE_SETTINGS', patch: backup.settings });
-                StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-                await FirebaseCloud.saveSettingsToCloud(backup.settings);
-              }
-              Store.dispatch({ type: 'SET_ITEMS', items: backup.items, markCatalogLoaded: true });
-              await ClinicsLocalDB.setItems(Store.getState().items);
-              await FirebaseCloud.saveCatalogToCloud(Store.getState().items, Date.now());
-              CartActions.clampCartToAvailableStock();
-              updateStatsBar();
-              updateLogoPreviewUI();
-              updateClinicsFilterUI();
-              renderItemsList();
-              showToast('تم استيراد النسخة الاحتياطية بنجاح', 'success');
-            } catch {
-              showToast('تعذر قراءة ملف النسخة الاحتياطية', 'error');
-            } finally {
-              setSyncBanner(false);
-              target.value = '';
-            }
-          }
-        });
-
-        adminViewEl.addEventListener('click', async (event) => {
+        adminEl.addEventListener('click', async (event) => {
           const trigger = event.target.closest('[data-action]');
           if (!trigger) return;
-          const { action, tab, template, replace, index, itemId, prop, orderId } = trigger.dataset;
+          const { action, tab, template, index, itemId, flag, replace } = trigger.dataset;
 
           switch (action) {
-            case 'logout-admin': await logout(); break;
             case 'exit-admin': exitDashboard(); break;
+            case 'logout-admin': await logout(); break;
             case 'switch-admin-tab': switchTab(tab); break;
-            case 'download-template': ExcelParser.downloadTemplate(template); break;
-            case 'show-confirm-clear-clinics-filter': document.getElementById('confirm-clear-clinics-filter-box').classList.remove('hidden'); break;
-            case 'hide-confirm-clear-clinics-filter': document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden'); break;
-            case 'execute-clear-clinics-filter': {
-              document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
-              setSyncBanner(true, 'جاري إلغاء تصفية العيادات...');
-              try {
-                const restoredRaw = Store.getState().items.map(it => ({ ...it, warehouse: it.originalWarehouse || it.warehouse }));
-                Store.dispatch({ type: 'MERGE_SETTINGS', patch: { clinicsWhitelist: {} } });
-                Store.dispatch({ type: 'SET_ITEMS', items: restoredRaw, markCatalogLoaded: true });
-                StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-                await ClinicsLocalDB.setItems(Store.getState().items);
-                const [setRes, catRes] = await Promise.all([
-                  FirebaseCloud.saveSettingsToCloud({ clinicsWhitelist: {} }),
-                  FirebaseCloud.saveCatalogToCloud(Store.getState().items, Date.now())
-                ]);
-                updateStatsBar();
-                updateClinicsFilterUI();
-                renderItemsList();
-                showToast(setRes.ok && catRes.ok ? 'تم إلغاء تصفية العيادات ومزامنتها' : `تم محلياً (${setRes.reason || catRes.reason})`, setRes.ok && catRes.ok ? 'success' : 'error');
-              } finally {
-                setSyncBanner(false);
+            case 'download-template': await ExcelParser.downloadTemplate(template); break;
+            case 'show-confirm-clear-items': document.getElementById('confirm-clear-box').classList.remove('hidden'); break;
+            case 'hide-confirm-clear-items': document.getElementById('confirm-clear-box').classList.add('hidden'); break;
+            case 'execute-clear-items': {
+              const nowTs = Date.now();
+              Store.dispatch({ type: 'SET_ITEMS', items: [], markCatalogLoaded: true });
+              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
+              await ClinicsLocalDB.clearItems();
+              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+              await CloudWriteService.saveCatalog([], nowTs);
+              document.getElementById('confirm-clear-box').classList.add('hidden');
+              updateStatsBar();
+              renderItemsList();
+              showToast('تم حذف القائمة ومزامنة الحذف مع Firebase', 'success');
+              break;
+            }
+            case 'commit-imported-items': {
+              const state = Store.getState();
+              const pending = state.admin.pendingImportItems;
+              if (pending.length === 0) return;
+
+              const updatedAtTs = Date.now();
+              const newMemory = { ...(state.settings.codeMemory || {}) };
+              pending.forEach(it => {
+                const origWh = it.originalWarehouse || it.warehouse || 'قسم المستلزمات الطبية';
+                const whCodeKey = Domain.getWarehouseCodeKey(it.code, origWh);
+                newMemory[whCodeKey] = {
+                  ...(newMemory[whCodeKey] || {}),
+                  isFlashSale: Boolean(it.isFlashSale),
+                  isHidden: Boolean(it.isHidden)
+                };
+              });
+
+              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: newMemory, lastUpdatedAt: updatedAtTs, catalogUpdatedAt: updatedAtTs } });
+              Store.dispatch({ type: 'SET_ITEMS', items: pending, markCatalogLoaded: true });
+              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: [] } });
+
+              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+              await ClinicsLocalDB.setItems(Store.getState().items, updatedAtTs);
+              const cloudRes = await CloudWriteService.saveCatalog(Store.getState().items, updatedAtTs);
+
+              document.getElementById('excel-import-preview').classList.add('hidden');
+              updateStatsBar();
+              updateClinicsFilterUI();
+              renderItemsList();
+              updateLastUpdatedUI();
+
+              if (cloudRes?.ok) {
+                showToast(`تم اعتماد ${Store.getState().visibleItems.length} صنف عيادات ومزامنتها على Firebase بنجاح`, 'success');
+              } else {
+                showToast(`تم الحفظ محلياً في IndexedDB ولكن تعذرت المزامنة السحابية: ${cloudRes?.reason || ''}`, 'error');
               }
+              break;
+            }
+            case 'show-confirm-clear-clinics-filter':
+              document.getElementById('confirm-clear-clinics-filter-box').classList.remove('hidden');
+              break;
+            case 'hide-confirm-clear-clinics-filter':
+              document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
+              break;
+            case 'execute-clear-clinics-filter': {
+              const nowTs = Date.now();
+              Store.dispatch({
+                type: 'MERGE_SETTINGS',
+                patch: { clinicsWhitelist: {}, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs },
+                reapplyRules: true
+              });
+              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+              await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+              await CloudWriteService.saveSettings({ clinicsWhitelist: {}, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs });
+              await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+              document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
+              updateStatsBar();
+              updateClinicsFilterUI();
+              renderItemsList();
+              showToast('تم إلغاء تصفية بنود العيادات وإظهار كامل القائمة', 'success');
               break;
             }
             case 'commit-clinics-filter': {
               const state = Store.getState();
-              const pending = state.admin.pendingClinicsWhitelist || {};
-              if (Object.keys(pending).length === 0) {
-                showToast('لا توجد أصناف عيادات معلقة', 'error');
-                return;
+              const pendingWl = state.admin.pendingClinicsWhitelist || {};
+              if (Object.keys(pendingWl).length === 0) return;
+
+              const isReplace = replace === '1';
+              let nextWhitelist = {};
+
+              if (isReplace) {
+                nextWhitelist = pendingWl;
+              } else {
+                nextWhitelist = { ...(state.settings.clinicsWhitelist || {}) };
+                for (const [code, newEntries] of Object.entries(pendingWl)) {
+                  const existing = Array.isArray(nextWhitelist[code])
+                    ? [...nextWhitelist[code]]
+                    : (nextWhitelist[code] ? [nextWhitelist[code]] : []);
+                  const incomingList = Array.isArray(newEntries) ? newEntries : [newEntries];
+                  for (const inc of incomingList) {
+                    const existingIdx = existing.findIndex(e => String(e.category).toLowerCase() === String(inc.category).toLowerCase());
+                    if (existingIdx === -1) {
+                      existing.push(inc);
+                    } else if (inc.maxQty !== null && inc.maxQty !== undefined) {
+                      const prevMax = Number(existing[existingIdx].maxQty || 0);
+                      existing[existingIdx] = {
+                        ...existing[existingIdx],
+                        maxQty: prevMax > 0 ? Math.min(prevMax, Number(inc.maxQty)) : Number(inc.maxQty)
+                      };
+                    }
+                  }
+                  nextWhitelist[code] = existing;
+                }
               }
-              const nextWhitelist = replace === '1'
-                ? mergeWhitelists({}, pending)
-                : mergeWhitelists(state.settings.clinicsWhitelist || {}, pending);
 
-              setSyncBanner(true, 'جاري تطبيق بنود العيادات ومزامنتها مع Firebase...');
-              try {
-                const baseItems = state.items.map(it => ({ ...it, warehouse: it.originalWarehouse || it.warehouse }));
-                Store.dispatch({ type: 'MERGE_SETTINGS', patch: { clinicsWhitelist: nextWhitelist } });
-                Store.dispatch({ type: 'SET_ITEMS', items: baseItems, markCatalogLoaded: true });
-                CartActions.clampCartToAvailableStock();
+              const nowTs = Date.now();
+              Store.dispatch({
+                type: 'MERGE_SETTINGS',
+                patch: { clinicsWhitelist: nextWhitelist, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs },
+                reapplyRules: true
+              });
+              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: {} } });
+              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+              await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+              const setRes = await CloudWriteService.saveSettings({ clinicsWhitelist: nextWhitelist, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs });
+              const catRes = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
 
-                StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-                await ClinicsLocalDB.setItems(Store.getState().items);
-                const [setRes, catRes] = await Promise.all([
-                  FirebaseCloud.saveSettingsToCloud({ clinicsWhitelist: nextWhitelist }),
-                  FirebaseCloud.saveCatalogToCloud(Store.getState().items, Date.now())
-                ]);
+              document.getElementById('clinics-filter-preview').classList.add('hidden');
+              updateStatsBar();
+              updateClinicsFilterUI();
+              renderItemsList();
 
-                Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: {} } });
-                document.getElementById('clinics-filter-preview').classList.add('hidden');
-                updateStatsBar();
-                updateClinicsFilterUI();
-                renderItemsList();
-                showToast(setRes.ok && catRes.ok ? 'تم اعتماد بنود العيادات ومزامنتها مع Firebase بنجاح' : `تم محلياً (${setRes.reason || catRes.reason})`, setRes.ok && catRes.ok ? 'success' : 'error');
-              } finally {
-                setSyncBanner(false);
+              if (setRes?.ok && catRes?.ok) {
+                showToast(`تم اعتماد بنود وتصنيفات العيادات (${Store.getState().visibleItems.length} بطاقة صنف ظاهرة)`, 'success');
+              } else {
+                showToast(`تم الحفظ محلياً في IndexedDB ولكن تعذرت المزامنة السحابية: ${setRes?.reason || catRes?.reason || ''}`, 'error');
               }
               break;
             }
             case 'toggle-active-clinics-filter': {
-              const isHidden = document.getElementById('active-clinics-filter-drawer-list').classList.toggle('hidden');
-              document.getElementById('active-clinics-filter-drawer-arrow').textContent = isHidden ? '▼' : '▲';
-              break;
-            }
-            case 'show-confirm-clear-items': document.getElementById('confirm-clear-box').classList.remove('hidden'); break;
-            case 'hide-confirm-clear-items': document.getElementById('confirm-clear-box').classList.add('hidden'); break;
-            case 'execute-clear-items': {
-              document.getElementById('confirm-clear-box').classList.add('hidden');
-              setSyncBanner(true, 'جاري حذف القائمة...');
-              try {
-                await ClinicsLocalDB.clearItems();
-                Store.dispatch({ type: 'SET_ITEMS', items: [], markCatalogLoaded: true });
-                CartActions.clampCartToAvailableStock();
-                const catRes = await FirebaseCloud.saveCatalogToCloud([], Date.now());
-                updateStatsBar();
-                renderItemsList();
-                showToast(catRes.ok ? 'تم حذف القائمة ومزامنتها' : `تم محلياً (${catRes.reason})`, catRes.ok ? 'success' : 'error');
-              } finally {
-                setSyncBanner(false);
-              }
-              break;
-            }
-            case 'commit-imported-items': {
-              const list = Store.getState().admin.pendingImportItems;
-              if (!list || list.length === 0) {
-                showToast('لا توجد أصناف صالحة للاعتماد', 'error');
-                return;
-              }
-              setSyncBanner(true, `جاري حفظ ${list.length} صنف ومزامنتها مع Firebase...`);
-              try {
-                const nowTs = Date.now();
-                Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: nowTs } });
-                Store.dispatch({ type: 'SET_ITEMS', items: list, markCatalogLoaded: true });
-                CartActions.clampCartToAvailableStock();
-
-                StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-                await ClinicsLocalDB.setItems(Store.getState().items);
-                const [setRes, catRes] = await Promise.all([
-                  FirebaseCloud.saveSettingsToCloud({ lastUpdatedAt: nowTs }),
-                  FirebaseCloud.saveCatalogToCloud(Store.getState().items, nowTs)
-                ]);
-
-                Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: [] } });
-                document.getElementById('excel-import-preview').classList.add('hidden');
-                updateStatsBar();
-                updateClinicsFilterUI();
-                renderItemsList();
-
-                const visibleCount = Store.getState().visibleItems.length;
-                showToast(
-                  setRes.ok && catRes.ok
-                    ? `تم حفظ ${visibleCount} بطاقة صنف عيادات ومزامنتها مع Firebase بنجاح`
-                    : `تم الحفظ محلياً فقط (${catRes.reason || setRes.reason})`,
-                  setRes.ok && catRes.ok ? 'success' : 'error'
-                );
-              } finally {
-                setSyncBanner(false);
-              }
+              const drawer = document.getElementById('active-clinics-filter-drawer-list');
+              const arrow = document.getElementById('active-clinics-filter-drawer-arrow');
+              const isHidden = drawer.classList.toggle('hidden');
+              arrow.textContent = isHidden ? '▼' : '▲';
               break;
             }
             case 'approve-suspended': approveSuspendedRow(parseInt(index, 10)); break;
-            case 'toggle-item-prop': toggleItemPropertyById(itemId, prop); break;
-            case 'save-code-memory': {
+            case 'toggle-item-flag': {
               const state = Store.getState();
-              StorageRepo.set(LS_KEYS.SETTINGS, state.settings);
-              await ClinicsLocalDB.setItems(state.items);
-              const [setRes, catRes] = await Promise.all([
-                FirebaseCloud.saveSettingsToCloud({ codeMemory: state.settings.codeMemory || {} }),
-                FirebaseCloud.saveCatalogToCloud(state.items, Date.now())
-              ]);
-              showToast(setRes.ok && catRes.ok ? 'تم حفظ ومزامنة التعديلات' : `تم محلياً (${setRes.reason || catRes.reason})`, setRes.ok && catRes.ok ? 'success' : 'error');
+              const target = state.itemsById.get(itemId);
+              if (!target) return;
+
+              const cleanCode = target.canonicalId || Domain.normalizeCodeKey(target.code);
+              const nextFlagVal = !target[flag];
+              const nextItems = state.items.map(it =>
+                (it.canonicalId || Domain.normalizeCodeKey(it.code)) === cleanCode
+                  ? { ...it, [flag]: nextFlagVal }
+                  : it
+              );
+              Store.dispatch({ type: 'SET_ITEMS', items: nextItems });
+              updateStatsBar();
+              renderItemsList();
               break;
             }
+            case 'save-code-memory': await saveCodeMemory(); break;
             case 'reload-orders': await loadOrders(); break;
-            case 'toggle-order-details': {
-              const panel = document.querySelector(`[data-order-panel="${CSS.escape(orderId)}"]`);
-              const arrow = document.querySelector(`[data-order-arrow="${CSS.escape(orderId)}"]`);
-              if (panel) {
-                const isHidden = panel.classList.toggle('hidden');
-                if (arrow) arrow.textContent = isHidden ? '▼' : '▲';
-              }
-              break;
-            }
             case 'test-cloud-connection': {
-              setSyncBanner(true, 'جاري فحص اتصال Firebase Firestore...');
-              const res = await FirebaseCloud.testConnection();
+              setSyncBanner(true, 'جاري فحص الاتصال مع Firebase Firestore...');
+              const res = await CloudWriteService.testConnection();
               setSyncBanner(false);
               showToast(res.message, res.ok ? 'success' : 'error');
               break;
             }
             case 'clear-warehouse-logo': {
               Store.dispatch({ type: 'MERGE_SETTINGS', patch: { logoUrl: '' } });
-              updateLogoPreviewUI();
               StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              const cloudRes = await FirebaseCloud.saveSettingsToCloud({ logoUrl: '' });
-              showToast(cloudRes.ok ? 'تمت إزالة الشعار ومزامنتها' : `تمت إزالة الشعار محلياً (${cloudRes.reason})`, cloudRes.ok ? 'success' : 'info');
+              await CloudWriteService.saveSettings({ logoUrl: '' });
+              updateLogoPreviewUI();
+              showToast('تمت إزالة الشعار ومزامنة التغيير', 'success');
               break;
             }
             case 'save-admin-settings': {
-              const rawMaxQty = parseInt(document.getElementById('set-max-item-qty').value, 10);
               const patch = {
                 minOrder: parseFloat(document.getElementById('set-min-order').value) || 30,
-                maxItemQty: Number.isFinite(rawMaxQty) && rawMaxQty > 0 ? rawMaxQty : 0,
+                maxItemQty: Math.max(0, Math.floor(Number(document.getElementById('set-max-item-qty').value) || 0)),
                 whatsappNumber: document.getElementById('set-whatsapp').value.trim() || '962790000000'
               };
-              Store.dispatch({ type: 'MERGE_SETTINGS', patch });
+              const res = await CloudWriteService.saveSettings(patch);
               CartActions.clampCartToAvailableStock();
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              const cloudRes = await FirebaseCloud.saveSettingsToCloud(patch);
-              showToast(cloudRes.ok ? 'تم حفظ ومزامنة الإعدادات' : `تم الحفظ محلياً (${cloudRes.reason})`, cloudRes.ok ? 'success' : 'error');
+              showToast(
+                res?.ok ? 'تم حفظ ومزامنة الإعدادات بنجاح' : `حُفظ محلياً فقط: ${res?.reason || ''}`,
+                res?.ok ? 'success' : 'error'
+              );
               break;
             }
             case 'export-backup-json': {
               const state = Store.getState();
-              const payload = {
-                app: 'altamayoz-clinic-portal',
+              const backupObj = {
                 exportedAt: new Date().toISOString(),
+                project: firebaseConfig.projectId,
                 settings: state.settings,
                 items: state.items
               };
-              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+              const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json;charset=utf-8' });
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = `altamayoz_clinic_backup_${new Date().toISOString().slice(0, 10)}.json`;
+              a.download = `Namathej_Clinics_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+              document.body.appendChild(a);
               a.click();
-              URL.revokeObjectURL(url);
-              showToast('تم تصدير النسخة الاحتياطية بنجاح', 'success');
+              document.body.removeChild(a);
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              showToast('تم تصدير ملف النسخة الاحتياطية بنجاح', 'success');
               break;
             }
           }
         });
-      }
 
-      return {
-        openModal,
-        closeModal,
-        showDashboard,
-        exitDashboard,
-        updateStatsBar,
-        updateClinicsFilterUI,
-        updateLogoPreviewUI,
-        renderItemsList,
-        bindDelegatedListeners
-      };
-    })();
+        adminEl.addEventListener('change', async (event) => {
+          const action = event.target.dataset.action;
 
-    // =========================================================================
-    // 12. NAVIGATION HISTORY MANAGER
-    // =========================================================================
-    const NavigationHistory = (() => {
-      const layerStack = [];
-      let isPoppingState = false;
-
-      function pushLayer(layerName) {
-        if (isPoppingState) return;
-        const idx = layerStack.indexOf(layerName);
-        if (idx !== -1) layerStack.splice(idx, 1);
-        layerStack.push(layerName);
-        try {
-          window.history.pushState({ clinicLayer: layerName, depth: layerStack.length }, '');
-        } catch {}
-      }
-
-      function removeLayer(layerName) {
-        const idx = layerStack.lastIndexOf(layerName);
-        if (idx !== -1) layerStack.splice(idx, 1);
-      }
-
-      function closeTopLayerFromPopState() {
-        const topLayer = layerStack.pop();
-        if (!topLayer) return;
-
-        isPoppingState = true;
-        try {
-          switch (topLayer) {
-            case 'admin-login':
-              document.getElementById('admin-login-modal')?.classList.add('hidden');
-              break;
-            case 'cart-sheet':
-              document.getElementById('cart-bottom-sheet')?.classList.add('hidden');
-              break;
-            case 'checkout':
-              document.getElementById('view-checkout')?.classList.add('hidden');
-              document.getElementById('view-store')?.classList.remove('hidden');
-              StoreView.render();
-              break;
-            case 'admin-dashboard':
-              document.getElementById('view-admin')?.classList.add('hidden');
-              document.getElementById('view-checkout')?.classList.add('hidden');
-              document.getElementById('view-store')?.classList.remove('hidden');
-              CartActions.clampCartToAvailableStock();
-              StoreView.render();
-              updateLastUpdatedUI();
-              break;
+          if (action === 'upload-catalog-excel') {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+              const rows = await ExcelParser.readExcelRows(file);
+              const { parsed, suspended } = ExcelParser.parseCatalogRows(rows, Store.getState().settings.codeMemory);
+              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: parsed, suspendedRows: suspended } });
+              renderCatalogImportPreview();
+              document.getElementById('excel-import-preview').classList.remove('hidden');
+              renderSuspendedRows();
+              showToast(`تم تحليل الملف: ${parsed.length} صنف جاهز`, 'success');
+            } catch (err) {
+              showToast(err.message || 'خطأ في قراءة ملف الأصناف', 'error');
+            } finally {
+              event.target.value = '';
+            }
           }
-        } finally {
-          isPoppingState = false;
-        }
-      }
 
-      function init() {
-        try {
-          window.history.replaceState({ clinicLayer: 'store', depth: 0 }, '');
-        } catch {}
-        window.addEventListener('popstate', () => {
-          if (layerStack.length > 0) closeTopLayerFromPopState();
+          if (action === 'upload-clinics-filter-excel') {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+              const sheets = await ExcelParser.readExcelSheets(file);
+              const { parsedMap, flatEntries, validCount } = ExcelParser.parseClinicsWhitelistSheets(sheets);
+              if (validCount === 0) {
+                showToast('لم يتم العثور على أي كود صالح في الملف! تأكد من وجود عمود الكود والبند', 'error');
+                return;
+              }
+              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: parsedMap } });
+              const uniqueCodesCount = Object.keys(parsedMap).length;
+              const categoriesCount = new Set(flatEntries.map(x => x.category).filter(Boolean)).size;
+
+              document.getElementById('clinics-filter-preview-stats').textContent =
+                `تمت قراءة ${uniqueCodesCount} صنف موزعة على ${categoriesCount} بند/تصنيف (${validCount} بطاقة صنف)`;
+
+              document.getElementById('clinics-filter-preview-table').innerHTML = flatEntries.slice(0, 45).map(entry => `
+                <div class="px-3 py-1.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1 truncate">
+                    <span class="font-en font-bold text-indigo-900">#${escapeHtml(entry.code)}</span>
+                    <span class="text-gray-800 mr-1">${entry.name ? escapeHtml(entry.name) : 'صنف عيادات'}</span>
+                    ${entry.maxQty ? `<span class="mr-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[9.5px] font-extrabold">حد أقصى: ${entry.maxQty}</span>` : ''}
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold shrink-0">${escapeHtml(entry.category || 'عام')}</span>
+                </div>
+              `).join('');
+
+              document.getElementById('clinics-filter-preview').classList.remove('hidden');
+              showToast(`تم تحليل ملف بنود العيادات (${validCount} سجل)`, 'success');
+            } catch (err) {
+              showToast(err.message || 'خطأ في قراءة ملف بنود العيادات', 'error');
+            } finally {
+              event.target.value = '';
+            }
+          }
+
+          if (action === 'upload-logo-file') {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+              const dataUrl = await compressLogoImageFile(file);
+              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { logoUrl: dataUrl } });
+              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+              await CloudWriteService.saveSettings({ logoUrl: dataUrl });
+              updateLogoPreviewUI();
+              showToast('تم رفع شعار المستودع ومزامنته بنجاح', 'success');
+            } catch (err) {
+              showToast(err.message || 'تعذر رفع الشعار', 'error');
+            } finally {
+              event.target.value = '';
+            }
+          }
+
+          if (action === 'import-backup-json') {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+              const text = await file.text();
+              const data = JSON.parse(text);
+              if (!Array.isArray(data.items) && !data.settings) {
+                throw new Error('ملف النسخة الاحتياطية غير صالح');
+              }
+              const nowTs = Date.now();
+              if (data.settings) {
+                Store.dispatch({ type: 'MERGE_SETTINGS', patch: { ...data.settings, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
+                StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+                await CloudWriteService.saveSettings(Store.getState().settings);
+              }
+              if (Array.isArray(data.items)) {
+                Store.dispatch({ type: 'SET_ITEMS', items: data.items, markCatalogLoaded: true });
+                await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+                await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+              }
+              updateStatsBar();
+              updateClinicsFilterUI();
+              updateLogoPreviewUI();
+              renderItemsList();
+              showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
+            } catch (err) {
+              showToast(err.message || 'فشل استيراد النسخة الاحتياطية', 'error');
+            } finally {
+              event.target.value = '';
+            }
+          }
+        });
+
+        adminEl.addEventListener('input', (event) => {
+          if (event.target.dataset.action === 'admin-item-search') renderItemsList();
         });
       }
 
-      return { init, pushLayer, removeLayer };
+      return { openModal, closeModal, showDashboard, exitDashboard, updateStatsBar, updateClinicsFilterUI, updateLogoPreviewUI, bindDelegatedListeners };
     })();
 
     // =========================================================================
-    // 13. GLOBAL UI HELPERS & BOOTSTRAP
+    // 15. MOBILE BACK BUTTON & LAYER NAVIGATION
     // =========================================================================
+    const NavigationHistory = (() => {
+      const layerStack = [];
+      let isPoppingFromHistory = false;
+
+      function pushLayer(name) {
+        if (layerStack[layerStack.length - 1] === name) return;
+        layerStack.push(name);
+        try {
+          history.pushState({ clinicLayer: name }, '', '');
+        } catch {}
+      }
+
+      function removeLayer(name) {
+        const idx = layerStack.lastIndexOf(name);
+        if (idx === -1) return;
+        layerStack.splice(idx, 1);
+        if (!isPoppingFromHistory) {
+          try {
+            if (history.state?.clinicLayer === name) history.back();
+          } catch {}
+        }
+      }
+
+      function handlePopState() {
+        const topLayer = layerStack.pop();
+        if (!topLayer) return;
+        isPoppingFromHistory = true;
+        try {
+          if (topLayer === 'cart-sheet') CartSheetView.toggle(false);
+          else if (topLayer === 'checkout') CheckoutView.backToStore();
+          else if (topLayer === 'admin-login') AdminView.closeModal();
+          else if (topLayer === 'admin-dashboard') AdminView.exitDashboard();
+        } finally {
+          isPoppingFromHistory = false;
+        }
+      }
+
+      window.addEventListener('popstate', handlePopState);
+      return { pushLayer, removeLayer };
+    })();
+
+    // =========================================================================
+    // 16. GLOBAL HEADER & CLOUD STATUS SYNC
+    // =========================================================================
+    function updateLastUpdatedUI() {
+      const state = Store.getState();
+      const subtitleEl = document.getElementById('header-subtitle');
+      const dotEl = document.getElementById('cloud-status-dot');
+      const formatted = formatLastUpdatedText(state.settings.lastUpdatedAt);
+      const syncStatus = state.cloudSync?.status || 'idle';
+
+      if (dotEl) {
+        dotEl.className = syncStatus === 'degraded'
+          ? 'w-2 h-2 rounded-full bg-amber-500 inline-block shrink-0'
+          : syncStatus === 'syncing'
+            ? 'w-2 h-2 rounded-full bg-blue-500 animate-pulse inline-block shrink-0'
+            : 'w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0';
+      }
+
+      if (subtitleEl) {
+        if (syncStatus === 'degraded') {
+          subtitleEl.textContent = formatted
+            ? `وضع محلي (IndexedDB) • آخر تحديث: ${formatted}`
+            : `وضع محلي (IndexedDB) • بانتظار المزامنة`;
+        } else {
+          subtitleEl.textContent = formatted
+            ? `متصل (${firebaseConfig.projectId}) • آخر تحديث: ${formatted}`
+            : `متصل بمشروع ${firebaseConfig.projectId}`;
+        }
+      }
+    }
+
+    function updateCloudIndicatorUI() {
+      const state = Store.getState();
+      const pill = document.getElementById('admin-cloud-sync-pill');
+      const emailBadge = document.getElementById('admin-auth-email-badge');
+      if (emailBadge) {
+        emailBadge.textContent = state.auth.adminEmail || firebaseConfig.projectId;
+      }
+      if (!pill) return;
+      const st = state.cloudSync?.status || 'online';
+      if (st === 'syncing') {
+        pill.textContent = 'جاري المزامنة...';
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30';
+      } else if (st === 'degraded') {
+        pill.textContent = 'تنبيه مزامنة ⚠️';
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+      } else {
+        pill.textContent = 'Firebase جاهز ✓';
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      }
+    }
+
     function updateHeaderLogoUI() {
       const safeUrl = Domain.sanitizeImageUrl(Store.getState().settings.logoUrl);
       const imgEl = document.getElementById('header-logo-img');
@@ -4678,227 +4987,101 @@
       }
     }
 
-    function updateLastUpdatedUI() {
-      const subEl = document.getElementById('header-subtitle');
-      if (!subEl) return;
-      const state = Store.getState();
-      const syncErr = state.cloudSync?.lastError;
-      if (syncErr) {
-        subEl.textContent = `تنبيه سحابي: ${syncErr}`;
-        return;
-      }
-      const formatted = formatLastUpdatedText(state.settings.lastUpdatedAt);
-      subEl.textContent = formatted
-        ? `محدّث: ${formatted}`
-        : 'متصل بمشروع altamayoz-clinic';
-    }
+    // =========================================================================
+    // 17. BOOTSTRAP & REACTIVE SUBSCRIPTIONS (بدون أي onSnapshot معلق)
+    // =========================================================================
+    async function bootstrapApp() {
+      const savedSettings = StorageRepo.get(LS_KEYS.SETTINGS, null);
+      if (savedSettings) Store.dispatch({ type: 'MERGE_SETTINGS', patch: savedSettings });
 
-    function updateCloudIndicatorUI() {
-      const state = Store.getState();
-      const { status, lastError } = state.cloudSync;
-      const dotEl = document.getElementById('cloud-status-dot');
-      const pillEl = document.getElementById('admin-cloud-sync-pill');
-      const emailEl = document.getElementById('admin-auth-email-badge');
+      const savedCart = StorageRepo.get(LS_KEYS.CART, {});
+      if (savedCart && typeof savedCart === 'object') Store.dispatch({ type: 'SET_CART', cart: savedCart, changedItemId: null });
 
-      if (emailEl) {
-        emailEl.textContent = state.auth.adminEmail || 'altamayoz-clinic';
+      const profile = StorageRepo.get(LS_KEYS.PROFILE);
+      if (profile) {
+        document.getElementById('chk-requester-name').value = profile.requesterName || '';
+        document.getElementById('chk-clinic-name').value = profile.clinicName || '';
+        document.getElementById('chk-clinic-phone').value = profile.phone || '';
+        document.getElementById('chk-clinic-area').value = profile.area || '';
       }
 
-      if (dotEl) {
-        dotEl.className = status === 'syncing'
-          ? 'w-2 h-2 rounded-full bg-amber-400 animate-ping inline-block shrink-0'
-          : status === 'degraded'
-            ? 'w-2 h-2 rounded-full bg-rose-500 inline-block shrink-0'
-            : 'w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0';
-      }
-
-      if (pillEl) {
-        if (status === 'syncing') {
-          pillEl.textContent = 'جاري المزامنة...';
-          pillEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
-        } else if (status === 'degraded') {
-          pillEl.textContent = 'وضع محلي (تحقق من Firebase)';
-          pillEl.title = lastError || '';
-          pillEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30';
-        } else {
-          pillEl.textContent = 'Firebase متصل ✓';
-          pillEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-        }
-      }
-      updateLastUpdatedUI();
-    }
-
-    function setupStoreSubscriptions() {
       Store.subscribe('items', () => {
-        document.getElementById('initial-loader')?.classList.add('hidden');
         StoreView.render();
-        CartSheetView.updateBottomBar();
         if (!document.getElementById('view-admin').classList.contains('hidden')) {
           AdminView.updateStatsBar();
           AdminView.updateClinicsFilterUI();
-          AdminView.renderItemsList();
         }
       });
 
-      Store.subscribe('cart', (state, { changedItemId, fx }) => {
+      Store.subscribe('cart', (state, payload) => {
         StorageRepo.set(LS_KEYS.CART, state.cart);
-        StoreView.syncCartChange(changedItemId, fx);
-        CartSheetView.updateBottomBar(fx);
-        if (CartSheetView.isSheetOpen()) CartSheetView.renderSheetItems(changedItemId, fx);
+        StoreView.syncCartChange(payload.changedItemId, payload.fx);
+        CartSheetView.updateBottomBar(payload.fx);
+        if (CartSheetView.isSheetOpen()) CartSheetView.renderSheetItems(payload.changedItemId, payload.fx);
         if (!document.getElementById('view-checkout').classList.contains('hidden')) CheckoutView.refreshPreview();
       });
 
       Store.subscribe('settings', () => {
+        CartSheetView.updateBottomBar();
         updateHeaderLogoUI();
         updateLastUpdatedUI();
-        CartSheetView.updateBottomBar();
         if (!document.getElementById('view-admin').classList.contains('hidden')) {
-          AdminView.updateStatsBar();
           AdminView.updateClinicsFilterUI();
           AdminView.updateLogoPreviewUI();
         }
       });
 
-      Store.subscribe('cloud', () => updateCloudIndicatorUI());
-      Store.subscribe('auth', () => updateCloudIndicatorUI());
+      Store.subscribe('cloud', () => {
+        updateLastUpdatedUI();
+        updateCloudIndicatorUI();
+      });
+
+      Store.subscribe('auth', () => {
+        updateCloudIndicatorUI();
+      });
 
       Store.subscribe('ui', (state, payload) => {
-        if (payload?.type === 'SET_INITIAL_SYNCING') {
-          if (!state.isInitialSyncing) {
-            document.getElementById('initial-loader')?.classList.add('hidden');
-            StoreView.render();
-          }
-          return;
-        }
-        if (payload?.type === 'TOGGLE_WAREHOUSE') {
+        document.getElementById('initial-loader')?.classList.toggle('hidden', !state.isInitialSyncing);
+        if (payload?.type === 'TOGGLE_WAREHOUSE' && state.ui.searchQuery.trim() === '' && state.ui.quickFilter === 'all') {
           StoreView.toggleWarehouseCardInPlace(payload.prevOpenWarehouse, payload.nextOpenWarehouse);
           return;
         }
         StoreView.render();
       });
-    }
 
-    async function bootstrapApp() {
-      NavigationHistory.init();
       StoreView.bindDelegatedListeners();
       CartSheetView.bindDelegatedListeners();
       CheckoutView.bindDelegatedListeners();
       AdminView.bindDelegatedListeners();
-      setupStoreSubscriptions();
 
-      FirebaseCloud.subscribeAuthState((user) => {
-        if (user && !user.isAnonymous) {
-          Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: true, adminEmail: user.email || '' });
-        }
-      });
-
-      const savedCart = StorageRepo.get(LS_KEYS.CART);
-      if (savedCart && typeof savedCart === 'object') {
-        Store.dispatch({ type: 'SET_CART', cart: savedCart, changedItemId: null });
-      }
-
-      const savedProfile = StorageRepo.get(LS_KEYS.PROFILE);
-      if (savedProfile) {
-        document.getElementById('chk-requester-name').value = savedProfile.requesterName || '';
-        document.getElementById('chk-clinic-name').value = savedProfile.clinicName || '';
-        document.getElementById('chk-clinic-phone').value = savedProfile.phone || '';
-        document.getElementById('chk-clinic-area').value = savedProfile.area || '';
-      }
-
-      const cachedSettings = StorageRepo.get(LS_KEYS.SETTINGS);
-      if (cachedSettings && typeof cachedSettings === 'object') {
-        Store.dispatch({ type: 'MERGE_SETTINGS', patch: cachedSettings });
-      }
       updateHeaderLogoUI();
       updateLastUpdatedUI();
+      CartSheetView.updateBottomBar();
       CheckoutView.checkRestoreBanner();
 
-      // تحميل البيانات المحفوظة محلياً فوراً إن وجدت
-      const localItems = await ClinicsLocalDB.getItems();
-      if (Array.isArray(localItems) && localItems.length > 0) {
-        Store.dispatch({ type: 'SET_ITEMS', items: localItems, markCatalogLoaded: true });
-        CartActions.clampCartToAvailableStock();
+      // الخطوة 1: قراءة فورية من كاش IndexedDB لعرض القائمة خلال 0ms إن وُجدت
+      const cachedMeta = await ClinicsLocalDB.getCatalogCache();
+      const cachedItems = Array.isArray(cachedMeta?.items) ? cachedMeta.items : [];
+      if (cachedItems.length > 0) {
+        Store.dispatch({ type: 'SET_ITEMS', items: cachedItems, markCatalogLoaded: true });
         Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
+        CartActions.clampCartToAvailableStock();
       }
 
-      const initialSyncTimeout = setTimeout(() => {
-        if (Store.getState().isInitialSyncing) {
-          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-        }
-      }, 5000);
+      // تفعيل المراقب الذكي الخفيف عند العودة للتبويب
+      TabVisibilitySync.init();
 
-      // جلب فوري مباشر بالتوازي بدون انتظار المصادقة المسبقة
-      FirebaseCloud.fetchCatalogOnce()
-        .then(async (fetched) => {
-          clearTimeout(initialSyncTimeout);
-          if (fetched.remoteSettings) {
-            const currentLogo = Store.getState().settings.logoUrl;
-            const hasRemoteLogo = Object.prototype.hasOwnProperty.call(fetched.remoteSettings, 'logoUrl');
-            const merged = {
-              ...fetched.remoteSettings,
-              logoUrl: hasRemoteLogo ? (fetched.remoteSettings.logoUrl || '') : (currentLogo || '')
-            };
-            StorageRepo.set(LS_KEYS.SETTINGS, merged);
-            Store.dispatch({ type: 'MERGE_SETTINGS', patch: merged, reapplyRules: true });
-          }
-          if (Array.isArray(fetched.items) && fetched.items.length > 0) {
-            if (fetched.updatedAt) {
-              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: fetched.updatedAt } });
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-            }
-            Store.dispatch({ type: 'SET_ITEMS', items: fetched.items, markCatalogLoaded: true });
-            await ClinicsLocalDB.setItems(Store.getState().items);
-            CartActions.clampCartToAvailableStock();
-          }
-          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-        })
-        .catch((err) => {
-          clearTimeout(initialSyncTimeout);
-          console.error('Initial cloud fetch error:', err);
-          Store.dispatch({
-            type: 'SET_CLOUD_SYNC',
-            patch: { status: 'degraded', lastError: err?.message || 'تعذر الاتصال بقاعدة بيانات Firebase' }
-          });
-          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-        });
-
-      // الاشتراك اللحظي مع Firebase Firestore للتحديثات اللاحقة فقط
-      FirebaseCloud.subscribeSettingsRealtime(
-        (remoteSettings) => {
-          const currentLogo = Store.getState().settings.logoUrl;
-          const hasRemoteLogo = Object.prototype.hasOwnProperty.call(remoteSettings, 'logoUrl');
-          const merged = {
-            ...remoteSettings,
-            logoUrl: hasRemoteLogo ? (remoteSettings.logoUrl || '') : (currentLogo || '')
-          };
-          StorageRepo.set(LS_KEYS.SETTINGS, merged);
-          Store.dispatch({ type: 'MERGE_SETTINGS', patch: merged, reapplyRules: true });
-        },
-        (_err, msg) => {
-          clearTimeout(initialSyncTimeout);
-          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-          if (Store.getState().items.length === 0) showToast(msg, 'error');
-        }
-      );
-
-      FirebaseCloud.subscribeCatalogRealtime(
-        async (remoteItems, remoteUpdatedAt) => {
-          clearTimeout(initialSyncTimeout);
-          if (remoteUpdatedAt) {
-            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: remoteUpdatedAt } });
-            StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-          }
-          Store.dispatch({ type: 'SET_ITEMS', items: remoteItems, markCatalogLoaded: true });
-          await ClinicsLocalDB.setItems(Store.getState().items);
-          CartActions.clampCartToAvailableStock();
-          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-        },
-        (_err, msg) => {
-          clearTimeout(initialSyncTimeout);
-          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-          if (Store.getState().items.length === 0) showToast(msg, 'error');
-        }
-      );
+      // الخطوة 2: جلب ذكي نظيف لمرة واحدة (يفحص مستند الإعدادات المصغّر أولاً ولا يجلب الأصناف إلا عند التغيير)
+      try {
+        await CloudReadService.smartSync({ forceCatalog: false });
+        TabVisibilitySync.markCheckedNow();
+      } catch (err) {
+        console.warn('Initial smart sync warning:', err);
+        CloudReadService.markCloudError(err?.message || 'تعذر الاتصال بالسحابة حالياً');
+      } finally {
+        Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
+        StoreView.render();
+      }
     }
 
     bootstrapApp();
