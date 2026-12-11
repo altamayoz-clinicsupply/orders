@@ -15,9 +15,12 @@
 
   <style>
     :root {
-      --bg-page: #F5F5F7;
-      --text-main: #111827;
-      --brand-primary: #1E3A8A;
+      --bg-page: #F8FAFC;
+      --text-main: #0F172A;
+      --brand-primary: #0F294A;
+      --brand-navy-mid: #1E3A8A;
+      --brand-crimson: #DC2626;
+      --brand-gold: #D97706;
       --brand-orange: #F97316;
     }
 
@@ -36,6 +39,18 @@
 
     .font-en { font-family: 'Inter', 'Cairo', sans-serif; }
     .touch-fast { touch-action: manipulation; }
+
+    /* إخفاء شريط التمرير بصرياً مع الإبقاء على السحب الأفقي السلس */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* تلاشي ناعم لحافة شريط الفلاتر الأفقية (بدون أي زر أو سهم) */
+    .filter-scroll-fade-left {
+      background: linear-gradient(to right, rgba(255, 255, 255, 0.94) 18%, rgba(255, 255, 255, 0) 100%);
+    }
+    .filter-scroll-fade-right {
+      background: linear-gradient(to left, rgba(255, 255, 255, 0.94) 18%, rgba(255, 255, 255, 0) 100%);
+    }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -81,7 +96,7 @@
 
     @keyframes number-pop-anim {
       0% { transform: scale(1); }
-      42% { transform: scale(1.18); color: #EA580C; }
+      42% { transform: scale(1.18); color: #D97706; }
       100% { transform: scale(1); }
     }
     .qty-number-pop {
@@ -92,17 +107,17 @@
     @keyframes card-glow-pulse {
       0% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.42), 0 4px 16px -4px rgba(30, 58, 138, 0.22);
-        border-color: #F97316;
+        box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.38), 0 4px 16px -4px rgba(15, 41, 74, 0.22);
+        border-color: #D97706;
       }
       38% {
         transform: scale(1.013);
-        box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.14), 0 10px 24px -6px rgba(249, 115, 22, 0.28);
-        border-color: #FB923C;
+        box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.14), 0 10px 24px -6px rgba(217, 119, 6, 0.24);
+        border-color: #F59E0B;
       }
       100% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+        box-shadow: 0 0 0 0 rgba(217, 119, 6, 0);
       }
     }
     .card-border-flash {
@@ -143,11 +158,12 @@
     .threshold-ring-celebrate { animation: ring-threshold-expand 0.65s ease; }
 
     .warehouse-card {
+      position: relative;
       background-color: #FFFFFF;
-      border: 1px solid #E5E7EB;
+      border: 1px solid #E2E8F0;
       border-radius: 14px;
       margin-bottom: 9px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      box-shadow: 0 1px 3px rgba(15, 41, 74, 0.04);
       overflow: hidden;
       scroll-margin-top: 176px;
       overflow-anchor: none;
@@ -166,6 +182,8 @@
       transition: background-color 0.18s ease;
     }
     .warehouse-info {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -176,7 +194,7 @@
     .warehouse-name {
       font-size: 13.5px;
       font-weight: 700;
-      color: #111827;
+      color: #0F294A;
       line-height: 1.5;
       min-width: 0;
       flex: 1 1 auto;
@@ -185,42 +203,45 @@
     }
     .warehouse-count {
       font-size: 11px;
-      font-weight: 700;
-      color: #6B7280;
-      background-color: #F3F4F6;
+      font-weight: 800;
+      color: #0F294A;
+      background-color: #F1F5F9;
+      border: 1px solid #E2E8F0;
       padding: 2px 8px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
     .warehouse-card.has-selected {
-      border-color: #FED7AA;
-      border-right: 4px solid var(--brand-orange);
-      background-color: #FFFCFA;
+      border-color: #FCD34D;
+      border-right: 4px solid #D97706;
+      background-color: #FFFDF7;
     }
     .warehouse-selected-badge {
       display: inline-flex;
       align-items: center;
       font-size: 10px;
       font-weight: 800;
-      color: #C2410C;
-      background-color: #FFEDD5;
-      border: 1px solid #FDBA74;
+      color: #92400E;
+      background-color: #FEF3C7;
+      border: 1px solid #F59E0B;
       padding: 1.5px 7px;
       border-radius: 999px;
       flex-shrink: 0;
       white-space: nowrap;
     }
-    .warehouse-card.is-open { border-color: #BFDBFE; }
+    .warehouse-card.is-open { border-color: #93C5FD; }
     .warehouse-card.is-open .warehouse-header {
-      background-color: #EFF6FF;
+      background-color: #F0F6FF;
       border-bottom: 1px solid #DBEAFE;
     }
     .warehouse-card.is-open .warehouse-name,
     .warehouse-card.is-open .warehouse-count { color: var(--brand-primary); }
-    .warehouse-card.is-open .warehouse-count { background-color: #DBEAFE; }
+    .warehouse-card.is-open .warehouse-count { background-color: #DBEAFE; border-color: #BFDBFE; }
     .warehouse-arrow {
-      color: #9CA3AF;
+      position: relative;
+      z-index: 1;
+      color: #64748B;
       font-size: 11px;
       transition: transform 0.2s ease;
       flex-shrink: 0;
@@ -230,6 +251,32 @@
       color: var(--brand-primary);
     }
 
+    /* السهم المائي المستوحى من شعار المستودع لبطاقات الأقسام وبطاقات المواد */
+    .brand-swoosh-watermark {
+      position: absolute;
+      inset-block: 0;
+      left: 8px;
+      width: 112px;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.055;
+      color: #0F294A;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 0;
+      transition: opacity 0.2s ease, transform 0.25s ease;
+    }
+    .item-card-shell:hover .brand-swoosh-watermark,
+    .warehouse-header:hover .brand-swoosh-watermark {
+      opacity: 0.085;
+      transform: translateX(-2px);
+    }
+    .brand-gold-rule {
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #D97706, transparent);
+    }
+
     @keyframes accordion-fade-slide-down {
       0% { opacity: 0; transform: translateY(-6px); }
       100% { opacity: 1; transform: translateY(0); }
@@ -237,18 +284,18 @@
     .accordion-fade-slide-down { animation: accordion-fade-slide-down 0.22s ease forwards; }
 
     .floating-glass-shell {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 10px 28px -10px rgba(15, 41, 74, 0.14);
     }
   </style>
 </head>
 <body class="select-none sm:select-auto">
 
-  <div id="sync-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-[#1E3A8A] text-white text-[11.5px] py-1.5 px-4 text-center font-bold shadow-md flex items-center justify-center gap-2">
-    <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+  <div id="sync-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-[#0F294A] text-white text-[11.5px] py-1.5 px-4 text-center font-bold shadow-md flex items-center justify-center gap-2 border-b border-amber-500/40">
+    <svg class="w-3.5 h-3.5 animate-spin text-amber-400" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
     </svg>
@@ -259,39 +306,57 @@
 
   <!-- ==================== 1. واجهة العيادات الرئيسية ==================== -->
   <div id="view-store">
-    <header id="store-sticky-header" class="sticky top-0 z-30 px-2.5 sm:px-4 pt-2.5 sm:pt-3 pb-1.5">
+    <header id="store-sticky-header" class="sticky top-0 z-30 px-2.5 sm:px-4 pt-2 sm:pt-3 pb-1.5">
       <div id="floating-header-card" class="floating-glass-shell max-w-4xl mx-auto rounded-3xl px-3.5 sm:px-5 py-3 sm:py-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#0F172A] text-white flex items-center justify-center font-black text-base shadow-sm overflow-hidden shrink-0">
-              <img id="header-logo-img" alt="شعار المستودع" onerror="this.classList.add('hidden');document.getElementById('header-logo-fallback')?.classList.remove('hidden');" class="hidden w-full h-full object-contain bg-white p-0.5" />
-              <span id="header-logo-fallback">ن</span>
+        <!-- الصف العلوي للهيدر: الشعار المفرغ + العنوان + بوابة العيادات الرقمية + أزرار مربعة مدمجة -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <!-- الشعار المفرغ النظيف (AZ + الهاون الصيدلاني) بدون إطار ثقيل -->
+            <div class="w-12 h-9 sm:w-14 sm:h-10 flex items-center justify-center overflow-hidden shrink-0">
+              <img id="header-logo-img" alt="شعار المستودع" onerror="this.classList.add('hidden');document.getElementById('header-logo-fallback')?.classList.remove('hidden');" class="hidden w-full h-full object-contain" />
+              <svg id="header-logo-fallback" viewBox="0 0 124 84" class="w-full h-full drop-shadow-2xs" aria-label="شعار مستودع أدوية نماذج التميز">
+                <!-- الهاون والمدقة الصيدلانية -->
+                <path d="M11 45 C11 56, 20 62, 29 62 C38 62, 45 56, 45 45 Z" fill="#0F294A"/>
+                <ellipse cx="28" cy="45" rx="17" ry="4.5" fill="#DC2626"/>
+                <path d="M21 44 L13 26 C12 23, 16 21, 18 24 L27 43 Z" fill="#0F294A"/>
+                <!-- قوس ذهبي يربط الهاون بحرف A -->
+                <path d="M9 50 C10 64, 26 72, 45 67" fill="none" stroke="#D97706" stroke-width="3.4" stroke-linecap="round"/>
+                <!-- حرف A الكحلي الملكي -->
+                <path d="M34 68 L55 13 L70 13 L75 68 L61 68 L60 55 L46 55 L42 68 Z M50 45 L59 45 L58 27 Z" fill="#0F294A" stroke="#D97706" stroke-width="1.6" stroke-linejoin="round"/>
+                <!-- السهم الصاعد الأحمر -->
+                <path d="M46 44 C63 40, 78 32, 94 25 L91 19 L110 23 L98 38 L95 32 C80 38, 64 46, 45 48 Z" fill="#DC2626"/>
+                <!-- حرف Z الأحمر القاني -->
+                <path d="M79 40 L112 40 L112 48 L94 61 L113 61 L113 69 L78 69 L78 61 L96 48 L79 48 Z" fill="#DC2626"/>
+              </svg>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <h1 class="text-xs sm:text-base font-extrabold text-gray-900 leading-tight whitespace-nowrap">مستودعات نماذج التميز</h1>
-                <span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-blue-50 text-[#1E3A8A] border border-blue-200 shrink-0 whitespace-nowrap">بوابة العيادات</span>
+
+            <!-- الكتلة النصية: اسم المستودع + بوابة العيادات الرقمية + حالة التحديث -->
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <h1 class="text-[13.5px] sm:text-base font-black text-[#0F294A] leading-tight truncate">مستودع أدوية نماذج التميز</h1>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 sm:w-5 brand-gold-rule inline-block shrink-0"></span>
+                <span class="text-[10.5px] sm:text-xs font-extrabold text-[#0F294A]/90 leading-tight truncate">بوابة العيادات الرقمية</span>
+                <span class="w-3.5 sm:w-5 brand-gold-rule inline-block shrink-0"></span>
               </div>
-              <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-gray-600 font-medium mt-0.5 truncate">
-                <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+              <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-500 font-semibold truncate pt-0.5">
+                <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
                 <span id="header-subtitle" class="truncate">متصل بمشروع altamayoz-clinic</span>
               </div>
             </div>
           </div>
 
+          <!-- أزرار الإجراءات المربعة المدمجة على اليسار -->
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="refresh-catalog-btn" data-action="refresh-catalog" title="تحديث البيانات" class="touch-fast btn-tactile h-9 px-2.5 sm:px-3 rounded-xl bg-white/95 hover:bg-white text-gray-700 text-xs font-bold flex items-center gap-1.5 border border-gray-200/90 shadow-sm shrink-0">
-              <svg id="refresh-catalog-icon" class="w-3.5 h-3.5 text-[#1E3A8A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <button type="button" id="refresh-catalog-btn" data-action="refresh-catalog" title="تحديث القائمة" aria-label="تحديث القائمة" class="touch-fast btn-tactile w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 text-[#0F294A] flex items-center justify-center border border-slate-200/90 shadow-2xs shrink-0">
+              <svg id="refresh-catalog-icon" class="w-4 h-4 text-[#0F294A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <span class="hidden md:inline">تحديث</span>
             </button>
 
-            <button type="button" id="open-admin-btn" data-action="open-admin" class="touch-fast btn-tactile h-9 px-2.5 sm:px-3.5 rounded-xl bg-white/95 hover:bg-white text-gray-700 text-xs font-bold flex items-center gap-1 border border-gray-200/90 shadow-sm shrink-0">
-              <svg class="w-3.5 h-3.5 text-[#1E3A8A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" id="open-admin-btn" data-action="open-admin" title="إدارة البوابة" aria-label="إدارة البوابة" class="touch-fast btn-tactile w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 text-[#0F294A] flex items-center justify-center border border-slate-200/90 shadow-2xs shrink-0">
+              <svg class="w-4 h-4 text-[#0F294A]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
-              <span>إدارة</span>
             </button>
           </div>
         </div>
@@ -304,37 +369,73 @@
             placeholder=""
             aria-label="ابحث باسم الصنف، الكود، أو البند/القسم..."
             data-action="search-input"
-            class="peer w-full h-10 bg-white/90 hover:bg-white focus:bg-white border border-gray-200/90 focus:border-[#1E3A8A] rounded-xl pr-9 pl-8 text-xs sm:text-sm font-semibold text-gray-900 focus:ring-2 focus:ring-blue-900/15 outline-none transition-all"
+            class="peer w-full h-10 bg-slate-50/90 hover:bg-white focus:bg-white border border-slate-200 focus:border-[#0F294A] rounded-xl pr-9 pl-8 text-xs sm:text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-[#0F294A]/15 outline-none transition-all"
           />
-          <div id="search-caret-overlay" class="peer-focus:hidden pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-semibold text-gray-500 max-w-[calc(100%-4.2rem)] overflow-hidden">
-            <span class="search-caret-pulse inline-block w-[2px] h-3.5 bg-[#1E3A8A] rounded-full shrink-0"></span>
+          <div id="search-caret-overlay" class="peer-focus:hidden pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-semibold text-slate-500 max-w-[calc(100%-4.2rem)] overflow-hidden">
+            <span class="search-caret-pulse inline-block w-[2px] h-3.5 bg-[#0F294A] rounded-full shrink-0"></span>
             <span class="truncate">ابحث باسم الصنف، الكود، أو البند/القسم...</span>
           </div>
-          <svg class="w-4 h-4 text-[#1E3A8A] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-[#0F294A] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
           </svg>
-          <button type="button" id="clear-search-btn" data-action="clear-search" class="hidden touch-fast btn-tactile absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-gray-300/80 text-gray-700 hover:bg-gray-400/80 flex items-center justify-center text-xs font-bold">✕</button>
+          <button type="button" id="clear-search-btn" data-action="clear-search" class="hidden touch-fast btn-tactile absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-300/80 text-slate-700 hover:bg-slate-400/80 flex items-center justify-center text-xs font-bold">✕</button>
         </div>
 
-        <!-- شريط الفلاتر السريع -->
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-200/60 overflow-x-auto">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="filter-btn-all" data-action="set-filter" data-filter="all" class="touch-fast btn-tactile h-8 px-3.5 rounded-full text-xs font-bold transition border bg-[#1E3A8A] text-white border-[#1E3A8A] flex items-center">
+        <!-- شريط الفلاتر الأفقي المدمج بتلاشي ناعم -->
+        <div class="relative pt-2 border-t border-slate-200/70">
+          <div id="filter-scroll-track" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" id="filter-btn-all" data-action="set-filter" data-filter="all" class="touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-bold transition border bg-[#0F294A] text-white border-[#0F294A] flex items-center whitespace-nowrap">
               الكل (<span id="count-all-warehouses">0</span>)
             </button>
-            <button type="button" id="filter-btn-flash" data-action="set-filter" data-filter="flash" class="touch-fast btn-tactile h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-amber-50/90 text-amber-800 border-amber-300/90 hover:bg-amber-100 flex items-center gap-1">
+
+            <button type="button" id="filter-btn-flash" data-action="set-filter" data-filter="flash" class="touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-amber-50/90 text-amber-900 border-amber-400/90 hover:bg-amber-100 flex items-center gap-1 whitespace-nowrap">
               <span>⚡ عروض العيادات</span>
-              <span id="count-flash-items" class="bg-amber-200/80 text-amber-950 px-1.5 rounded-full text-[10.5px]">0</span>
+              <span id="count-flash-items" class="bg-amber-200/90 text-amber-950 px-1.5 rounded-full text-[10.5px]">0</span>
+              <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
+            </button>
+
+            <button type="button" id="filter-btn-devices" data-action="set-filter" data-filter="devices" class="hidden touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
+              <span data-filter-pulse-dot class="w-2 h-2 rounded-full bg-[#DC2626] animate-ping shrink-0"></span>
+              <span>🩺 أجهزة ومعدات</span>
+              <span id="count-devices-items" class="bg-slate-100 text-slate-700 px-1.5 rounded-full text-[10.5px]">0</span>
+              <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
+            </button>
+
+            <button type="button" id="filter-btn-solutions" data-action="set-filter" data-filter="solutions" class="hidden touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
+              <span>💉 محاليل وحقن</span>
+              <span id="count-solutions-items" class="bg-slate-100 text-slate-700 px-1.5 rounded-full text-[10.5px]">0</span>
+              <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
+            </button>
+
+            <button type="button" id="filter-btn-consumables" data-action="set-filter" data-filter="consumables" class="hidden touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
+              <span>🧤 مستهلكات طبية</span>
+              <span id="count-consumables-items" class="bg-slate-100 text-slate-700 px-1.5 rounded-full text-[10.5px]">0</span>
+              <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
             </button>
           </div>
 
-          <button type="button" id="filter-btn-cart" data-action="set-filter" data-filter="cart" title="الأصناف المختارة في السلة" class="touch-fast btn-tactile relative shrink-0 h-8 flex items-center gap-1.5 px-3 rounded-full text-xs font-extrabold transition-all border bg-white/90 text-gray-700 border-gray-200/90">
-            <span class="w-4 h-4 rounded-full bg-white text-gray-800 flex items-center justify-center text-[10.5px] font-black shadow-sm" id="pill-cart-count">0</span>
-            <span>المختارة</span>
-          </button>
+          <!-- تلاشي الحافة اليسرى (مؤشر بصري صامت غير قابل للنقر) -->
+          <div id="filter-fade-left" class="hidden pointer-events-none absolute left-0 top-2 bottom-0 w-7 filter-scroll-fade-left transition-opacity duration-200"></div>
+
+          <!-- تلاشي الحافة اليمنى عند السحب لليسار -->
+          <div id="filter-fade-right" class="hidden pointer-events-none absolute right-0 top-2 bottom-0 w-6 filter-scroll-fade-right transition-opacity duration-200"></div>
         </div>
       </div>
     </header>
+
+    <!-- شريط الإعلانات الأحمر المدمج بأيقونة بوق (ويختفي تماماً بـ 0px إذا تُرك فارغاً) -->
+    <div id="store-announcement-bar" class="hidden max-w-4xl mx-auto px-3 sm:px-4 mt-1.5">
+      <div class="bg-gradient-to-l from-[#DC2626] via-[#B91C1C] to-[#991B1B] text-white rounded-2xl overflow-hidden shadow-sm border border-red-700/80 flex items-stretch">
+        <div class="bg-[#7F1D1D] px-2.5 sm:px-3 py-1.5 flex items-center justify-center shrink-0 border-l border-red-400/25">
+          <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" />
+          </svg>
+        </div>
+        <div class="px-3 py-1.5 flex items-center flex-1 min-w-0">
+          <p id="store-announcement-text" class="text-[11.5px] sm:text-xs font-extrabold leading-snug text-white"></p>
+        </div>
+      </div>
+    </div>
 
     <div id="restore-order-banner" class="hidden max-w-4xl mx-auto px-3 sm:px-4 mt-2">
       <div class="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-sm">
@@ -351,8 +452,8 @@
 
     <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-2.5">
       <div id="initial-loader" class="py-14 text-center space-y-2.5">
-        <div class="w-8 h-8 border-[3px] border-[#1E3A8A] border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p class="text-xs font-bold text-gray-600">جاري تحميل قائمة أصناف العيادات...</p>
+        <div class="w-8 h-8 border-[3px] border-[#0F294A] border-t-amber-500 rounded-full animate-spin mx-auto"></div>
+        <p class="text-xs font-bold text-slate-600">جاري تحميل قائمة أصناف العيادات...</p>
       </div>
 
       <div id="flat-results-container" class="hidden space-y-2"></div>
@@ -361,39 +462,39 @@
 
     <!-- الشريط السفلي الثابت للسلة -->
     <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none px-2.5 sm:px-4 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
-      <div class="pointer-events-auto max-w-4xl mx-auto bg-slate-900/95 backdrop-blur-md text-white border border-slate-700/80 rounded-3xl shadow-[0_16px_38px_-8px_rgba(15,23,42,0.62)] overflow-hidden">
-        <div class="w-full bg-slate-800 h-1.5 relative overflow-hidden" role="progressbar" aria-label="مؤشر الحد الأدنى للطلب">
+      <div class="pointer-events-auto max-w-4xl mx-auto bg-[#0F294A]/95 backdrop-blur-md text-white border border-amber-500/30 rounded-3xl shadow-[0_16px_38px_-8px_rgba(15,41,74,0.68)] overflow-hidden">
+        <div class="w-full bg-slate-900/80 h-1.5 relative overflow-hidden" role="progressbar" aria-label="مؤشر الحد الأدنى للطلب">
           <div id="bottom-min-order-progress" class="h-full bg-slate-600 transition-all duration-500 ease-out rounded-l-full" style="width: 0%;"></div>
         </div>
 
         <div class="px-3.5 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4">
           <button type="button" data-action="open-cart-sheet" class="touch-fast group flex-1 min-w-0 text-right flex items-center gap-3 sm:gap-3.5 rounded-2xl active:opacity-90 transition">
-            <div id="bottom-cart-icon-wrap" class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0 transition-transform duration-300">
+            <div id="bottom-cart-icon-wrap" class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-slate-900/75 text-slate-200 flex items-center justify-center shrink-0 transition-transform duration-300">
               <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 48 48">
-                <circle cx="24" cy="24" r="21.5" fill="none" stroke="#334155" stroke-width="3"></circle>
-                <circle id="bottom-cart-ring-progress" cx="24" cy="24" r="21.5" fill="none" stroke="#334155" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="135.09" stroke-dashoffset="135.09" class="transition-all duration-500 ease-out"></circle>
+                <circle cx="24" cy="24" r="21.5" fill="none" stroke="#1E3A8A" stroke-width="3"></circle>
+                <circle id="bottom-cart-ring-progress" cx="24" cy="24" r="21.5" fill="none" stroke="#1E3A8A" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="135.09" stroke-dashoffset="135.09" class="transition-all duration-500 ease-out"></circle>
               </svg>
               <svg class="w-5 h-5 relative z-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
               </svg>
-              <span id="bottom-cart-badge" class="hidden absolute -top-1 -right-1 z-20 min-w-[20px] h-[20px] px-1 rounded-full bg-orange-500 text-white text-[10.5px] font-black flex items-center justify-center ring-2 ring-slate-900 font-en">0</span>
+              <span id="bottom-cart-badge" class="hidden absolute -top-1 -right-1 z-20 min-w-[20px] h-[20px] px-1 rounded-full bg-[#DC2626] text-white text-[10.5px] font-black flex items-center justify-center ring-2 ring-[#0F294A] font-en">0</span>
             </div>
 
             <div class="min-w-0 flex-1 space-y-0.5">
               <div class="flex items-baseline gap-1 flex-wrap">
                 <span class="text-base sm:text-lg font-black text-white tracking-tight font-en leading-none" id="bottom-total-amount">0.000</span>
-                <span class="text-xs font-bold text-slate-300">د.أ</span>
+                <span class="text-xs font-bold text-amber-300">د.أ</span>
                 <span id="bottom-tax-note" class="hidden text-[10px] text-emerald-300 font-bold mr-1">• شامل الضريبة</span>
               </div>
 
               <div class="flex items-center gap-1.5 min-w-0">
-                <span id="bottom-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0"></span>
-                <p id="bottom-min-order-hint" class="text-[11px] sm:text-xs text-slate-300 font-semibold truncate">الحد الأدنى للطلب: 30.000 د.أ</p>
+                <span id="bottom-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+                <p id="bottom-min-order-hint" class="text-[11px] sm:text-xs text-slate-200 font-semibold truncate">الحد الأدنى للطلب: 30.000 د.أ</p>
               </div>
             </div>
           </button>
 
-          <button type="button" id="proceed-checkout-btn" data-action="open-cart-summary" class="touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-4 sm:px-6 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-400 border border-slate-700 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+          <button type="button" id="proceed-checkout-btn" data-action="open-cart-summary" class="touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-4 sm:px-6 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-900/80 text-slate-300 border border-slate-700 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
             <span id="proceed-checkout-label">متابعة الطلب</span>
             <svg id="proceed-checkout-arrow" class="hidden w-4 h-4 rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
@@ -446,10 +547,37 @@
   <!-- ==================== 3. صفحة إتمام الطلب ==================== -->
   <div id="view-checkout" class="hidden max-w-2xl mx-auto px-3.5 pt-3.5 pb-16 space-y-3.5">
     <div class="flex items-center justify-between">
-      <button type="button" data-action="back-to-store" class="touch-fast btn-tactile px-3 py-1.5 rounded-xl bg-white border border-gray-200 text-gray-700 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+      <button type="button" data-action="back-to-store" class="touch-fast btn-tactile px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-[#0F294A] text-xs font-bold flex items-center gap-1.5 shadow-sm">
         <span>→ العودة للقائمة</span>
       </button>
-      <h2 class="text-sm font-extrabold text-gray-900">تأكيد وإرسال طلب العيادة</h2>
+      <h2 class="text-sm font-extrabold text-[#0F294A]">تأكيد وإرسال طلب العيادة</h2>
+    </div>
+
+    <!-- ترويسة المستودع الرسمية بالختم الدائري والخطوط الذهبية -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between gap-3 shadow-sm relative overflow-hidden">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-12 h-12 rounded-full border-2 border-amber-500 bg-gradient-to-b from-[#B91C1C] to-[#7F1D1D] p-1 flex items-center justify-center shadow-xs shrink-0">
+          <div class="w-full h-full rounded-full bg-white flex items-center justify-center p-0.5">
+            <svg viewBox="0 0 120 84" class="w-full h-full" aria-hidden="true">
+              <path d="M13 44 C13 55, 22 61, 31 61 C40 61, 47 55, 47 44 Z" fill="#0F294A"/>
+              <ellipse cx="30" cy="44" rx="17" ry="4.5" fill="#DC2626"/>
+              <path d="M23 43 L15 26 C14 23, 18 21, 20 24 L29 42 Z" fill="#0F294A"/>
+              <path d="M35 67 L55 15 L69 15 L74 67 L61 67 L60 55 L47 55 L43 67 Z M51 45 L59 45 L58 28 Z" fill="#0F294A" stroke="#D97706" stroke-width="1.8"/>
+              <path d="M47 43 C63 40, 77 32, 92 26 L89 20 L106 24 L95 38 L93 32 C79 38, 64 46, 46 47 Z" fill="#DC2626"/>
+              <path d="M78 40 L108 40 L108 48 L91 60 L109 60 L109 68 L77 68 L77 60 L94 48 L78 48 Z" fill="#DC2626"/>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-black text-[#0F294A] truncate">مستودع أدوية نماذج التميز</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="w-4 brand-gold-rule inline-block"></span>
+            <span class="font-en text-[9.5px] font-bold tracking-wider text-slate-600 uppercase">AL-TAMAYOZ MODELS DRUG STORE</span>
+            <span class="w-4 brand-gold-rule inline-block"></span>
+          </div>
+        </div>
+      </div>
+      <span class="px-2 py-1 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-extrabold shrink-0">نموذج طلب عيادة</span>
     </div>
 
     <div class="bg-white rounded-2xl border border-gray-200 p-3.5 space-y-2.5 shadow-sm">
@@ -770,6 +898,15 @@
           </div>
         </div>
 
+        <div class="pt-2.5 border-t border-gray-100 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="set-announcement-text" class="block text-[11px] font-bold text-gray-700">شريط الإعلان الأحمر أعلى البوابة (اختياري)</label>
+            <button type="button" data-action="clear-announcement-text" class="touch-fast text-[10.5px] font-bold text-rose-600 hover:underline">مسح النص</button>
+          </div>
+          <input id="set-announcement-text" type="text" maxlength="160" placeholder="مثال: توصيل مجاني لجميع عيادات عمان والمحافظات للطلبات فوق 50 دينار" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#1E3A8A]" />
+          <p class="text-[10.5px] text-gray-500">يظهر كشريط أحمر بارز أسفل الهيدر مباشرة، ويختفي تماماً من الصفحة إذا تُرك فارغاً.</p>
+        </div>
+
         <div class="pt-2.5 border-t border-gray-100 space-y-2">
           <label class="block text-[11px] font-bold text-gray-700">شعار (لوجو) المستودع في أعلى الصفحة</label>
           <div class="flex flex-wrap items-center gap-3">
@@ -827,7 +964,6 @@
       measurementId: "G-32G4XWNNBQ"
     };
 
-    // محمّل ديناميكي كسول لمكتبة SheetJS (XLSX) عند الطلب فقط
     const ensureXlsxLoaded = (() => {
       let loadPromise = null;
       return () => {
@@ -871,7 +1007,6 @@
       };
     })();
 
-    // محمّل ديناميكي كسول لحزم Firebase SDK (تُستدعى فقط عند عمليات الكتابة أو مصادقة الإدارة)
     const loadFirebaseSDK = (() => {
       let sdkPromise = null;
       return () => {
@@ -905,6 +1040,103 @@
         return sdkPromise;
       };
     })();
+
+    // =========================================================================
+    // 0. MEDICAL DICTIONARY & SMART AUTO-CLASSIFIER (تصنيف مسبق 0ms)
+    // =========================================================================
+    const MEDICAL_CATEGORIES_DICTIONARY = {
+      consumableOverrides: [
+        'strip', 'strips', 'lancet', 'lancets', 'cuff', 'sensor', 'electrode', 'electrodes',
+        'nebulizer mask', 'oxygen mask', 'nasal cannula', 'tubing', 'probe cover', 'tip', 'tips'
+      ],
+      devices: [
+        'monitor', 'device', 'glucometer', 'accu-chek', 'contour', 'one touch',
+        'nebulizer', 'nebulizer compressor', 'stethoscope', 'sphygmomanometer',
+        'aneroid', 'mercurial', 'blood pressure', 'bp apparatus', 'digital bp', 'bp monitor',
+        'thermometer', 'infrared thermometer', 'digital thermometer', 'mercury thermometer',
+        'oximeter', 'pulse oximeter', 'chair', 'lamp', 'examination light', 'penlight', 'torch',
+        'scale', 'tens', 'otoscope', 'otescope', 'ophthalmoscope', 'ecg', 'ekg',
+        'doppler', 'fetal doppler', 'suction', 'sterilizer', 'autoclave', 'centrifuge',
+        'microscope', 'stretcher', 'wheelchair', 'walker', 'crutches', 'mattress',
+        'compressor', 'vaporizer', 'humidifier', 'analyzer', 'pump', 'machine', 'unit',
+        'apparatus', 'laryngoscope', 'dermatoscope', 'cautery', 'diathermy',
+        'ultrasound machine', 'oxygen regulator', 'flowmeter', 'x-ray viewer', 'vital signs'
+      ],
+      explicitSolutionsAndInjections: [
+        'sodium', 'saline', 'normal saline', 'normaflex', 'ringer', 'lactate', 'hartmann',
+        'dextrose', 'glucose', 'mannitol', 'water for injection', 'water for', 'wfi',
+        'infusion', 'iv', 'intravenous', 'solution', 'sol', 'bicarbonate', 'potassium chloride',
+        'ampoule', 'ampoules', 'amp', 'vial', 'vials', 'injection', 'injections', 'inj', 'prefilled',
+        'heparin', 'clexane', 'enoxaparin', 'lidocaine', 'xylocaine', 'mepivacaine', 'bupivacaine',
+        'adrenaline', 'epinephrine', 'atropine', 'hydrocortisone', 'hydrocortsone', 'dexamethasone',
+        'betamethasone', 'methylprednisolone', 'ceftriaxone', 'cefotaxime', 'cefuroxime',
+        'meropenem', 'vancomycin', 'gentamicin', 'amikacin', 'flagyl iv', 'paracetamol iv', 'perfalgan',
+        'aminophylline', 'calcium gluconate', 'magnesium sulfate', 'neurobion'
+      ],
+      excludedPharma: [
+        'tab', 'tabs', 'tablet', 'tablets', 'cap', 'caps', 'capsule', 'capsules',
+        'syrup', 'syr', 'drop', 'drops', 'eye drop', 'ear drop', 'nasal drop', 'nasal spray',
+        'cream', 'ointment', 'oint', 'susp', 'suspension', 'inhaler', 'nebules',
+        'supp', 'suppository', 'suppositories', 'sachet', 'sachets', 'lozenge', 'lozenges',
+        'gargle', 'mouthwash', 'lotion', 'shampoo', 'oral'
+      ],
+      contextualInjections: [
+        'diclofenac', 'voltaren', 'olfen', 'ketorolac', 'tramadol', 'buscopan', 'hyoscine',
+        'plasil', 'metoclopramide', 'ondansetron', 'zofran', 'ranitidine', 'omeprazole',
+        'pantoprazole', 'lasix', 'furosemide', 'vitamin b complex'
+      ],
+      consumables: [
+        'syringe', 'syringes', 'needle', 'needles', 'cannula', 'cannulas', 'catheter', 'catheters',
+        'foley', 'urinary catheter', 'nelaton', 'suction catheter', 'endotracheal', 'airway',
+        'butterfly', 'scalp vein', 'spinal needle', 'insulin syringe', 'vacutainer', 'blood collection',
+        'iv set', 'infusion set', 'giving set', 'extension line', 'three way', 'stopcock', 'tourniquet',
+        'glove', 'gloves', 'examination gloves', 'surgical gloves', 'sterile gloves', 'latex', 'nitrile', 'vinyl',
+        'mask', 'masks', 'face mask', 'n95', 'apron', 'gown', 'cap', 'head cap', 'shoe cover', 'overshoe',
+        'drape', 'sheet', 'bed sheet', 'underpad', 'underpads', 'autoclave tape', 'sterilization pouch', 'disposable',
+        'gauze', 'gauze pad', 'abdominal pad', 'eye pad', 'plaster', 'plaster of paris', 'gypsona',
+        'bandage', 'crepe', 'crepe bandage', 'elastic', 'elastic bandage', 'splint', 'cervical collar', 'arm sling',
+        'cotton', 'cotton roll', 'cotton wool', 'swab', 'swabs', 'alcohol pad', 'roll', 'tape',
+        'micropore', 'transpore', 'leukoplast', 'tegaderm', 'opsite', 'jelonet', 'sofra-tulle',
+        'dressing', 'pad', 'pads', 'band-aid', 'wound',
+        'suture', 'sutures', 'silk', 'vicryl', 'prolene', 'catgut', 'nylon', 'pds', 'monocryl',
+        'blade', 'blades', 'scalpel', 'speculum', 'tongue depressor', 'wooden tongue', 'wooden spatula',
+        'urine bag', 'collector', 'container', 'cup', 'tube', 'tubes', 'filter', 'ambu bag',
+        'ultrasound gel', 'ecg gel', 'ky jelly', 'lubricating', 'lubricating gel', 'lubricant',
+        'povidone', 'betadine', 'hibiscrub', 'chlorhexidine', 'alcohol', 'disinfectant',
+        'antiseptic', 'sanitizer', 'wipes', 'tissue'
+      ]
+    };
+
+    const COMPILED_MEDICAL_REGEX = (() => {
+      const compile = (keywords) => {
+        const pattern = keywords
+          .map(kw => kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('|');
+        return new RegExp(`(?:^|[^a-z0-9])(?:${pattern})(?:$|[^a-z0-9])`, 'i');
+      };
+      return {
+        consumableOverrides: compile(MEDICAL_CATEGORIES_DICTIONARY.consumableOverrides),
+        devices: compile(MEDICAL_CATEGORIES_DICTIONARY.devices),
+        explicitSolutionsAndInjections: compile(MEDICAL_CATEGORIES_DICTIONARY.explicitSolutionsAndInjections),
+        excludedPharma: compile(MEDICAL_CATEGORIES_DICTIONARY.excludedPharma),
+        contextualInjections: compile(MEDICAL_CATEGORIES_DICTIONARY.contextualInjections),
+        consumables: compile(MEDICAL_CATEGORIES_DICTIONARY.consumables)
+      };
+    })();
+
+    function classifyMedicalItem(itemName) {
+      const cleanName = String(itemName || '').toLowerCase();
+      if (!cleanName) return null;
+
+      if (COMPILED_MEDICAL_REGEX.consumableOverrides.test(cleanName)) return 'consumables';
+      if (COMPILED_MEDICAL_REGEX.devices.test(cleanName)) return 'devices';
+      if (COMPILED_MEDICAL_REGEX.explicitSolutionsAndInjections.test(cleanName)) return 'solutions';
+      if (COMPILED_MEDICAL_REGEX.excludedPharma.test(cleanName)) return null;
+      if (COMPILED_MEDICAL_REGEX.contextualInjections.test(cleanName)) return 'solutions';
+      if (COMPILED_MEDICAL_REGEX.consumables.test(cleanName)) return 'consumables';
+
+      return null;
+    }
 
     // =========================================================================
     // 1. DOMAIN HELPERS
@@ -1057,6 +1289,7 @@
           const cleanCode = normalizeCodeKey(item.code) || String(item.code ?? '');
           const origWh = item.originalWarehouse || item.warehouse || 'قسم المستلزمات الطبية';
           const clinicEntries = hasWhitelist ? lookupClinicEntries(cleanCode, whitelistLookup) : [];
+          const materialType = classifyMedicalItem(item.name);
 
           if (hasWhitelist && clinicEntries.length === 0) {
             const whCodeKey = getWarehouseCodeKey(cleanCode, origWh);
@@ -1069,6 +1302,7 @@
                 id: cleanCode,
                 canonicalId: cleanCode,
                 code: cleanCode,
+                materialType,
                 warehouse: origWh,
                 originalWarehouse: origWh,
                 clinicCategory: '',
@@ -1104,6 +1338,7 @@
                 id: resolvedId,
                 canonicalId: cleanCode,
                 code: cleanCode,
+                materialType,
                 warehouse: catName,
                 originalWarehouse: origWh,
                 clinicCategory: catName,
@@ -1129,6 +1364,7 @@
             id: item.id || cleanCode,
             canonicalId: cleanCode,
             code: cleanCode,
+            materialType,
             warehouse: origWh,
             originalWarehouse: origWh,
             clinicCategory: '',
@@ -1137,7 +1373,7 @@
             tax: normalizeTaxPercent(item.tax),
             stock: normalizeStockValue(item.stock),
             isFlashSale: rule.isFlashSale !== undefined ? Boolean(rule.isFlashSale) : Boolean(item.isFlashSale),
-            isHidden: rule.isHidden !== undefined ? Boolean(rule.isHidden) : Boolean(item.isHidden)
+            isHidden: rule.isHidden !== undefined ? Boolean(rule.isHidden) : false
           });
         }
 
@@ -1278,8 +1514,8 @@
 
         if (filter === 'flash') {
           list = list.filter(it => it.isFlashSale);
-        } else if (filter === 'cart') {
-          list = list.filter(it => getCartQtyForItem(state, it) > 0);
+        } else if (filter === 'devices' || filter === 'solutions' || filter === 'consumables') {
+          list = list.filter(it => it.materialType === filter);
         }
 
         if (q !== '') {
@@ -1322,6 +1558,7 @@
           adminUser: 'admin',
           adminPass: '1234',
           logoUrl: '',
+          announcementText: '',
           lastUpdatedAt: '',
           catalogUpdatedAt: 0,
           settingsUpdatedAt: 0,
@@ -1334,6 +1571,11 @@
         itemsByWarehouse: new Map(),
         visibleItems: [],
         flashItemsCount: 0,
+        materialCounts: {
+          devices: 0,
+          solutions: 0,
+          consumables: 0
+        },
         isCatalogLoaded: false,
         isInitialSyncing: true,
         cloudSync: {
@@ -1373,6 +1615,11 @@
         const whSeenCodes = new Map();
         const visible = [];
         const seenFlashCodes = new Set();
+        const seenMaterialCodes = {
+          devices: new Set(),
+          solutions: new Set(),
+          consumables: new Set()
+        };
         let flashCount = 0;
 
         for (const item of state.items) {
@@ -1385,6 +1632,9 @@
             if (item.isFlashSale && !seenFlashCodes.has(cleanCode)) {
               seenFlashCodes.add(cleanCode);
               flashCount++;
+            }
+            if (item.materialType && seenMaterialCodes[item.materialType]) {
+              seenMaterialCodes[item.materialType].add(cleanCode);
             }
             const wh = item.warehouse || 'قسم المستلزمات الطبية';
             if (!byWarehouse.has(wh)) {
@@ -1404,6 +1654,11 @@
         state.itemsByWarehouse = byWarehouse;
         state.visibleItems = visible;
         state.flashItemsCount = flashCount;
+        state.materialCounts = {
+          devices: seenMaterialCodes.devices.size,
+          solutions: seenMaterialCodes.solutions.size,
+          consumables: seenMaterialCodes.consumables.size
+        };
       }
 
       function dispatch(action) {
@@ -1449,6 +1704,9 @@
               ...incoming,
               adminUser: incoming.adminUser || state.settings.adminUser || 'admin',
               adminPass: incoming.adminPass || state.settings.adminPass || '1234',
+              announcementText: incoming.announcementText !== undefined
+                ? String(incoming.announcementText || '')
+                : String(state.settings.announcementText || ''),
               catalogUpdatedAt: incoming.catalogUpdatedAt !== undefined
                 ? (Number(incoming.catalogUpdatedAt) || 0)
                 : (Number(state.settings.catalogUpdatedAt) || 0),
@@ -1895,7 +2153,7 @@
 
       function haveSettingsChanged(currentSettings, incomingSettings) {
         if (!incomingSettings) return false;
-        const scalarKeys = ['minOrder', 'maxItemQty', 'whatsappNumber', 'logoUrl', 'catalogUpdatedAt', 'settingsUpdatedAt'];
+        const scalarKeys = ['minOrder', 'maxItemQty', 'whatsappNumber', 'logoUrl', 'announcementText', 'catalogUpdatedAt', 'settingsUpdatedAt'];
         for (const k of scalarKeys) {
           if (incomingSettings[k] !== undefined && String(incomingSettings[k]) !== String(currentSettings[k] ?? '')) {
             return true;
@@ -1930,10 +2188,12 @@
         if (remoteSettings && haveSettingsChanged(currentSettings, remoteSettings)) {
           const rulesChanged = haveRulesChanged(currentSettings, remoteSettings);
           const hasRemoteLogo = Object.prototype.hasOwnProperty.call(remoteSettings, 'logoUrl');
+          const hasRemoteAnnouncement = Object.prototype.hasOwnProperty.call(remoteSettings, 'announcementText');
           const mergedSettings = {
             ...remoteSettings,
             catalogUpdatedAt: remoteCatalogUpdatedAt || cachedUpdatedAt,
-            logoUrl: hasRemoteLogo ? (remoteSettings.logoUrl || '') : (currentSettings.logoUrl || '')
+            logoUrl: hasRemoteLogo ? (remoteSettings.logoUrl || '') : (currentSettings.logoUrl || ''),
+            announcementText: hasRemoteAnnouncement ? (remoteSettings.announcementText || '') : (currentSettings.announcementText || '')
           };
           StorageRepo.set(LS_KEYS.SETTINGS, mergedSettings);
           Store.dispatch({ type: 'MERGE_SETTINGS', patch: mergedSettings, reapplyRules: rulesChanged });
@@ -2163,6 +2423,7 @@
           adminUser: String(patch.adminUser !== undefined ? patch.adminUser : current.adminUser || 'admin'),
           adminPass: String(patch.adminPass !== undefined ? patch.adminPass : current.adminPass || '1234'),
           logoUrl: String(patch.logoUrl !== undefined ? patch.logoUrl : current.logoUrl || ''),
+          announcementText: String(patch.announcementText !== undefined ? patch.announcementText : current.announcementText || '').trim(),
           lastUpdatedAt: patch.lastUpdatedAt !== undefined ? patch.lastUpdatedAt : (current.lastUpdatedAt || ''),
           catalogUpdatedAt: Number(patch.catalogUpdatedAt !== undefined ? patch.catalogUpdatedAt : current.catalogUpdatedAt) || 0,
           settingsUpdatedAt: Number(patch.settingsUpdatedAt !== undefined ? patch.settingsUpdatedAt : nowTs) || nowTs,
@@ -2432,24 +2693,61 @@
       }
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      const colors = type === 'success'
-        ? 'bg-emerald-700 text-white'
-        : type === 'error'
-          ? 'bg-rose-700 text-white'
-          : 'bg-gray-900 text-white';
-      el.className = `${colors} px-3.5 py-2 rounded-2xl shadow-xl text-xs font-bold text-center transition-all`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 280);
-      }, 3400);
-    }
+    const showToast = (() => {
+      let activeToastEl = null;
+      let hideTimer = null;
+      let removeTimer = null;
+
+      return (message, type = 'info') => {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const colors = type === 'success'
+          ? 'bg-emerald-700 text-white'
+          : type === 'error'
+            ? 'bg-rose-700 text-white'
+            : 'bg-gray-900 text-white';
+
+        clearTimeout(hideTimer);
+        clearTimeout(removeTimer);
+
+        // إزالة أي تنبيهات إضافية لضمان عدم التراكم أبداً
+        Array.from(container.children).forEach(child => {
+          if (child !== activeToastEl) child.remove();
+        });
+
+        if (activeToastEl && activeToastEl.isConnected) {
+          activeToastEl.className = `${colors} px-3.5 py-2 rounded-2xl shadow-xl text-xs font-bold text-center transition-all duration-150`;
+          activeToastEl.textContent = message;
+          activeToastEl.style.opacity = '1';
+          activeToastEl.style.transform = 'translateY(0) scale(1.03)';
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              if (activeToastEl) activeToastEl.style.transform = 'translateY(0) scale(1)';
+            }, 120);
+          });
+        } else {
+          const el = document.createElement('div');
+          el.className = `${colors} px-3.5 py-2 rounded-2xl shadow-xl text-xs font-bold text-center transition-all duration-200`;
+          el.textContent = message;
+          container.appendChild(el);
+          activeToastEl = el;
+        }
+
+        const duration = type === 'error' ? 2400 : 3000;
+        hideTimer = setTimeout(() => {
+          if (!activeToastEl) return;
+          activeToastEl.style.opacity = '0';
+          activeToastEl.style.transform = 'translateY(-6px)';
+          removeTimer = setTimeout(() => {
+            if (activeToastEl) {
+              activeToastEl.remove();
+              activeToastEl = null;
+            }
+          }, 250);
+        }, duration);
+      };
+    })();
 
     function setSyncBanner(visible, text = 'جاري المزامنة مع Firebase...') {
       const textEl = document.getElementById('sync-banner-text');
@@ -3130,6 +3428,57 @@
     const StoreView = (() => {
       const WAREHOUSE_PAGE_SIZE = 70;
       let warehouseObserver = null;
+      let hasRunFilterPeek = false;
+      let userTouchedFilterBar = false;
+
+      const BRAND_SWOOSH_SVG = `
+        <svg viewBox="0 0 140 60" fill="none" class="w-full h-12" aria-hidden="true">
+          <path d="M128 46 C96 48, 68 35, 34 22 L39 13 L12 18 L28 38 L31 29 C65 42, 94 55, 130 52 Z" fill="currentColor"/>
+          <path d="M118 54 C90 55, 65 45, 38 35" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `;
+
+      function updateFilterScrollIndicators() {
+        const track = document.getElementById('filter-scroll-track');
+        const fadeLeft = document.getElementById('filter-fade-left');
+        const fadeRight = document.getElementById('filter-fade-right');
+        if (!track || !fadeLeft || !fadeRight) return;
+
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll <= 6) {
+          fadeLeft.classList.add('hidden');
+          fadeRight.classList.add('hidden');
+          return;
+        }
+
+        const scrolledDistance = Math.abs(track.scrollLeft);
+        const hasMoreLeft = scrolledDistance < (maxScroll - 6);
+        const hasMoreRight = scrolledDistance > 6;
+
+        fadeLeft.classList.toggle('hidden', !hasMoreLeft);
+        fadeRight.classList.toggle('hidden', !hasMoreRight);
+      }
+
+      function triggerFilterAutoPeek() {
+        if (hasRunFilterPeek || userTouchedFilterBar) return;
+        const track = document.getElementById('filter-scroll-track');
+        if (!track) return;
+
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll <= 12) return;
+
+        hasRunFilterPeek = true;
+        setTimeout(() => {
+          if (userTouchedFilterBar || !track) return;
+          const peekTarget = -Math.min(82, maxScroll);
+          track.scrollTo({ left: peekTarget, behavior: 'smooth' });
+          setTimeout(() => {
+            if (!userTouchedFilterBar && track) {
+              track.scrollTo({ left: 0, behavior: 'smooth' });
+            }
+          }, 680);
+        }, 550);
+      }
 
       function renderItemCardHTML(item, showWarehouseBadge) {
         const state = Store.getState();
@@ -3153,55 +3502,56 @@
         }
 
         return `
-          <div data-item-card="${escapeHtml(cleanCode)}" data-show-wh="${showWarehouseBadge ? '1' : '0'}" class="rounded-xl border transition-colors p-2.5 ${isOutOfStock ? 'bg-gray-50/90 border-gray-200 opacity-75' : isSelected ? 'border-orange-300 border-r-4 border-r-orange-500 bg-[#FFFCFA]' : 'bg-white border-gray-200 hover:border-gray-300'}">
-            <div class="flex items-start justify-between gap-2">
+          <div data-item-card="${escapeHtml(cleanCode)}" data-show-wh="${showWarehouseBadge ? '1' : '0'}" class="item-card-shell relative overflow-hidden rounded-xl border transition-colors p-2.5 ${isOutOfStock ? 'bg-slate-50/90 border-slate-200 opacity-75' : isSelected ? 'border-amber-400 border-r-4 border-r-[#D97706] bg-[#FFFDF7]' : 'bg-white border-slate-200 hover:border-[#0F294A]/40'}">
+            <div class="brand-swoosh-watermark">${BRAND_SWOOSH_SVG}</div>
+            <div class="relative z-10 flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1 mb-1">
-                  <span class="font-en text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">#${escapeHtml(item.code)}</span>
-                  ${item.isFlashSale ? `<span class="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">⚡ Flash Sale</span>` : ''}
+                  <span class="font-en text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-[#0F294A] shrink-0">#${escapeHtml(item.code)}</span>
+                  ${item.isFlashSale ? `<span class="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400 shrink-0">⚡ Flash Sale</span>` : ''}
                   ${stockBadgeHTML}
                   ${itemMax !== null ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 shrink-0">حد أقصى: ${itemMax}</span>` : ''}
-                  ${showCategoryBadge ? `<span class="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 text-[#1E3A8A] border border-blue-200 leading-normal break-words max-w-full">${escapeHtml(item.warehouse)}</span>` : ''}
+                  ${showCategoryBadge ? `<span class="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 text-[#0F294A] border border-blue-200 leading-normal break-words max-w-full">${escapeHtml(item.warehouse)}</span>` : ''}
                 </div>
-                <h3 class="font-en text-[12px] sm:text-[12.5px] font-bold text-gray-900 leading-snug break-words" dir="ltr" style="text-align:right">${escapeHtml(item.name)}</h3>
+                <h3 class="font-en text-[12px] sm:text-[12.5px] font-bold text-slate-900 leading-snug break-words" dir="ltr" style="text-align:right">${escapeHtml(item.name)}</h3>
               </div>
             </div>
 
-            <div class="mt-2 pt-1.5 border-t border-gray-100 flex items-center justify-between gap-2 min-h-[38px]">
+            <div class="relative z-10 mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2 min-h-[38px]">
               <div class="flex items-center gap-2.5 sm:gap-3 text-[11px] flex-wrap">
                 <div class="flex items-baseline gap-1.5 flex-wrap">
                   ${hasDiscount ? `
-                    <span class="line-through text-gray-400 font-bold text-[10.5px] font-en">${Domain.formatJOD(beforePrice)}</span>
-                    <span class="font-black text-[#1E3A8A] text-xs sm:text-[13px] font-en">${Domain.formatJOD(afterPrice)} <span class="text-[9.5px] font-bold">د</span></span>
+                    <span class="line-through text-slate-400 font-bold text-[10.5px] font-en">${Domain.formatJOD(beforePrice)}</span>
+                    <span class="font-black text-[#0F294A] text-xs sm:text-[13px] font-en">${Domain.formatJOD(afterPrice)} <span class="text-[9.5px] font-bold">د</span></span>
                   ` : `
-                    <span class="font-black text-gray-900 text-xs sm:text-[13px] font-en">${Domain.formatJOD(beforePrice)} <span class="text-[9.5px] font-bold">د</span></span>
+                    <span class="font-black text-[#0F294A] text-xs sm:text-[13px] font-en">${Domain.formatJOD(beforePrice)} <span class="text-[9.5px] font-bold">د</span></span>
                   `}
                 </div>
-                <div class="h-5 w-px bg-gray-200"></div>
+                <div class="h-5 w-px bg-slate-200"></div>
                 <div>
-                  <span class="text-gray-400 text-[9.5px] block leading-none">الضريبة</span>
-                  <span class="font-bold ${taxVal > 0 ? 'text-amber-700' : 'text-gray-600'}">${taxVal}%</span>
+                  <span class="text-slate-400 text-[9.5px] block leading-none">الضريبة</span>
+                  <span class="font-bold ${taxVal > 0 ? 'text-amber-700' : 'text-slate-600'}">${taxVal}%</span>
                 </div>
                 ${item.expiry ? `
-                  <div class="h-5 w-px bg-gray-200"></div>
+                  <div class="h-5 w-px bg-slate-200"></div>
                   <div>
-                    <span class="text-gray-400 text-[9.5px] block leading-none">الصلاحية</span>
-                    <span class="font-en font-bold text-gray-700 text-[10px]">${escapeHtml(item.expiry)}</span>
+                    <span class="text-slate-400 text-[9.5px] block leading-none">الصلاحية</span>
+                    <span class="font-en font-bold text-slate-700 text-[10px]">${escapeHtml(item.expiry)}</span>
                   </div>
                 ` : ''}
               </div>
 
               <div class="shrink-0 flex items-center justify-end">
                 ${isOutOfStock && qty === 0 ? `
-                  <span class="inline-block px-3 py-2 rounded-xl bg-gray-200 text-gray-500 text-xs font-extrabold cursor-not-allowed">غير متوفر</span>
+                  <span class="inline-block px-3 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed">غير متوفر</span>
                 ` : qty === 0 ? `
-                  <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" class="touch-fast btn-tactile h-10 px-4 sm:px-5 rounded-2xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs sm:text-[13px] font-extrabold shadow-sm">+ إضافة</button>
+                  <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" class="touch-fast btn-tactile h-10 px-4 sm:px-5 rounded-2xl bg-[#0F294A] hover:bg-[#1E3A8A] text-white text-xs sm:text-[13px] font-extrabold shadow-xs">+ إضافة</button>
                 ` : `
                   <div class="flex flex-col items-end">
-                    <div class="flex items-center gap-1.5 bg-orange-50 border border-orange-300 rounded-2xl p-1">
-                      <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" ${reachedMax ? 'data-at-max="1"' : ''} class="touch-fast btn-tactile w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shrink-0 ${reachedMax ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-600 text-white shadow-xs'}">+</button>
-                      <input type="number" inputmode="numeric" min="0" ${effectiveMax !== null ? `max="${effectiveMax}"` : ''} value="${qty}" data-action="set-qty" data-item-id="${escapeHtml(cleanCode)}" data-qty-display="${escapeHtml(cleanCode)}" class="w-10 px-0.5 text-center font-black text-xs sm:text-[13px] text-orange-950 bg-white border border-orange-200 rounded-lg h-8 outline-none font-en" />
-                      <button type="button" data-action="dec" data-item-id="${escapeHtml(cleanCode)}" class="touch-fast btn-tactile w-9 h-9 rounded-xl bg-white text-rose-600 border border-gray-200 font-black text-base flex items-center justify-center shrink-0 shadow-2xs">-</button>
+                    <div class="flex items-center gap-1.5 bg-amber-50/90 border border-amber-400 rounded-2xl p-1">
+                      <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" ${reachedMax ? 'data-at-max="1"' : ''} class="touch-fast btn-tactile w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shrink-0 ${reachedMax ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-[#D97706] hover:bg-amber-700 text-white shadow-xs'}">+</button>
+                      <input type="number" inputmode="numeric" min="0" ${effectiveMax !== null ? `max="${effectiveMax}"` : ''} value="${qty}" data-action="set-qty" data-item-id="${escapeHtml(cleanCode)}" data-qty-display="${escapeHtml(cleanCode)}" class="w-10 px-0.5 text-center font-black text-xs sm:text-[13px] text-[#0F294A] bg-white border border-amber-300 rounded-lg h-8 outline-none font-en" />
+                      <button type="button" data-action="dec" data-item-id="${escapeHtml(cleanCode)}" class="touch-fast btn-tactile w-9 h-9 rounded-xl bg-white text-[#DC2626] border border-slate-200 font-black text-base flex items-center justify-center shrink-0 shadow-2xs">-</button>
                     </div>
                   </div>
                 `}
@@ -3318,18 +3668,99 @@
         });
       }
 
+      const FILTER_META = {
+        flash: { label: '⚡ عروض العيادات', activePillClass: 'bg-amber-500 text-white border-amber-600 ring-2 ring-amber-400/40' },
+        devices: { label: '🩺 أجهزة ومعدات', activePillClass: 'bg-sky-700 text-white border-sky-800 ring-2 ring-sky-400/40' },
+        solutions: { label: '💉 محاليل وحقن', activePillClass: 'bg-indigo-700 text-white border-indigo-800 ring-2 ring-indigo-400/40' },
+        consumables: { label: '🧤 مستهلكات طبية', activePillClass: 'bg-teal-700 text-white border-teal-800 ring-2 ring-teal-400/40' }
+      };
+
       function updateFilterButtonsUI(state) {
         const filter = state.ui.quickFilter;
+        const matCounts = state.materialCounts || { devices: 0, solutions: 0, consumables: 0 };
+
         document.getElementById('count-all-warehouses').textContent = state.itemsByWarehouse.size;
         document.getElementById('count-flash-items').textContent = state.flashItemsCount;
 
-        document.getElementById('filter-btn-all').className = filter === 'all'
-          ? 'touch-fast btn-tactile h-8 px-3.5 rounded-full text-xs font-bold transition border bg-[#1E3A8A] text-white border-[#1E3A8A] flex items-center'
-          : 'touch-fast btn-tactile h-8 px-3.5 rounded-full text-xs font-bold transition border bg-white/90 text-gray-700 border-gray-200/90 hover:bg-white flex items-center';
+        const btnAll = document.getElementById('filter-btn-all');
+        btnAll.className = filter === 'all'
+          ? 'touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-bold transition border bg-[#0F294A] text-white border-[#0F294A] flex items-center whitespace-nowrap'
+          : 'touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-slate-100 text-[#0F294A] border-[#0F294A]/35 hover:bg-slate-200/70 flex items-center whitespace-nowrap';
 
-        document.getElementById('filter-btn-flash').className = filter === 'flash'
-          ? 'touch-fast btn-tactile h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-amber-500 text-white border-amber-500 flex items-center gap-1'
-          : 'touch-fast btn-tactile h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-amber-50/90 text-amber-800 border-amber-300/90 hover:bg-amber-100 flex items-center gap-1';
+        const btnFlash = document.getElementById('filter-btn-flash');
+        const isFlashActive = filter === 'flash';
+        btnFlash.className = isFlashActive
+          ? `touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border ${FILTER_META.flash.activePillClass} flex items-center gap-1 whitespace-nowrap`
+          : 'touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-amber-50/90 text-amber-900 border-amber-400/90 hover:bg-amber-100 flex items-center gap-1 whitespace-nowrap';
+        btnFlash.querySelector('[data-filter-close]')?.classList.toggle('hidden', !isFlashActive);
+
+        const categoryPills = [
+          { key: 'devices', btnId: 'filter-btn-devices', countId: 'count-devices-items' },
+          { key: 'solutions', btnId: 'filter-btn-solutions', countId: 'count-solutions-items' },
+          { key: 'consumables', btnId: 'filter-btn-consumables', countId: 'count-consumables-items' }
+        ];
+
+        let hasAnyCategory = false;
+
+        categoryPills.forEach(({ key, btnId, countId }) => {
+          const btnEl = document.getElementById(btnId);
+          const countEl = document.getElementById(countId);
+          if (!btnEl || !countEl) return;
+
+          const count = Number(matCounts[key] || 0);
+          countEl.textContent = count;
+
+          if (count <= 0 && filter !== key) {
+            btnEl.classList.add('hidden');
+            return;
+          }
+
+          hasAnyCategory = true;
+          btnEl.classList.remove('hidden');
+          const isActive = filter === key;
+          const activeClasses = FILTER_META[key]?.activePillClass || 'bg-[#1E3A8A] text-white border-[#1E3A8A]';
+
+          btnEl.className = isActive
+            ? `touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border ${activeClasses} flex items-center gap-1 whitespace-nowrap shadow-xs`
+            : 'touch-fast btn-tactile shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition border bg-white/90 text-gray-700 border-gray-200/90 hover:bg-white flex items-center gap-1 whitespace-nowrap';
+
+          countEl.className = isActive
+            ? 'bg-white/25 text-white px-1.5 rounded-full text-[10.5px]'
+            : 'bg-gray-100 text-gray-700 px-1.5 rounded-full text-[10.5px]';
+
+          btnEl.querySelector('[data-filter-close]')?.classList.toggle('hidden', !isActive);
+        });
+
+        requestAnimationFrame(() => {
+          updateFilterScrollIndicators();
+          if (hasAnyCategory) triggerFilterAutoPeek();
+        });
+      }
+
+      function renderActiveFilterContextBanner(filter, query, totalShown, totalMatched) {
+        const hasFilter = filter !== 'all';
+        const hasQuery = query !== '';
+        if (!hasFilter && !hasQuery) return '';
+
+        const filterInfo = hasFilter ? FILTER_META[filter] : null;
+        const titleText = filterInfo
+          ? `فلترة: <strong class="text-gray-900">${filterInfo.label}</strong> (${totalMatched} صنف)`
+          : `نتائج البحث (${totalMatched} صنف)`;
+
+        return `
+          <div class="bg-blue-50/90 border border-blue-200/90 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1 text-[11px] font-bold text-[#1E3A8A] truncate">
+              <span>${titleText}</span>
+              ${totalShown < totalMatched ? `<span class="text-gray-500 font-semibold mr-1">(عرض أول ${totalShown})</span>` : ''}
+            </div>
+            ${hasFilter ? `
+              <button type="button" data-action="reset-filter" class="touch-fast btn-tactile shrink-0 px-2.5 py-1 rounded-xl bg-white hover:bg-blue-100 text-[#1E3A8A] border border-blue-300 text-[10.5px] font-extrabold shadow-2xs flex items-center gap-1">
+                <span>✕</span>
+                <span>عرض كل الأقسام</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
       }
 
       function render() {
@@ -3356,11 +3787,19 @@
           flatContainer.classList.remove('hidden');
 
           const filtered = Selectors.selectFilteredItems(state);
+          const bannerHtml = renderActiveFilterContextBanner(filter, q, Math.min(120, filtered.length), filtered.length);
+
           if (filtered.length === 0) {
             flatContainer.innerHTML = `
-              <div class="bg-white rounded-2xl border border-gray-200 p-6 text-center space-y-1">
+              ${bannerHtml}
+              <div class="bg-white rounded-2xl border border-gray-200 p-6 text-center space-y-2">
                 <p class="text-xs font-extrabold text-gray-700">لا توجد أصناف مطابقة</p>
-                <p class="text-[11px] text-gray-500">جرّب مسح البحث أو اختيار فلتر "الكل"</p>
+                <p class="text-[11px] text-gray-500">جرّب مسح البحث أو العودة لعرض كل أقسام العيادات</p>
+                ${filter !== 'all' ? `
+                  <div class="pt-1">
+                    <button type="button" data-action="reset-filter" class="touch-fast btn-tactile px-3.5 py-1.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-extrabold">عرض كل الأقسام</button>
+                  </div>
+                ` : ''}
               </div>
             `;
             return;
@@ -3368,7 +3807,7 @@
 
           const slice = filtered.slice(0, 120);
           flatContainer.innerHTML = `
-            <div class="text-[10.5px] font-bold text-gray-500 px-1">عرض ${slice.length} من أصل ${filtered.length} صنف</div>
+            ${bannerHtml}
             ${slice.map(item => renderItemCardHTML(item, true)).join('')}
           `;
           return;
@@ -3402,6 +3841,7 @@
           parts.push(`
             <div data-warehouse="${escapeHtml(whName)}" class="${cardClasses}">
               <button type="button" data-action="toggle-warehouse" data-warehouse="${escapeHtml(whName)}" class="touch-fast warehouse-header">
+                <div class="brand-swoosh-watermark">${BRAND_SWOOSH_SVG}</div>
                 <div class="min-w-0 flex-1">
                   <div class="warehouse-info">
                     <span class="warehouse-count">${whItems.length}</span>
@@ -3411,7 +3851,7 @@
                 </div>
                 <span class="warehouse-arrow">▼</span>
               </button>
-              ${isOpen ? `<div data-wh-body class="p-2.5 bg-gray-50/70 space-y-2">${renderWarehouseItemsChunkHTML(whName, whItems, 0)}</div>` : ''}
+              ${isOpen ? `<div data-wh-body class="p-2.5 bg-slate-50/75 space-y-2">${renderWarehouseItemsChunkHTML(whName, whItems, 0)}</div>` : ''}
             </div>
           `);
         });
@@ -3425,7 +3865,7 @@
 
       function syncCartChange(changedItemId, fx = null) {
         const state = Store.getState();
-        if (!changedItemId || (state.ui.quickFilter === 'cart' && !(Selectors.getCartQtyForItem(state, { id: changedItemId, code: changedItemId }) > 0))) {
+        if (!changedItemId) {
           render();
           return;
         }
@@ -3494,6 +3934,21 @@
 
       function bindDelegatedListeners() {
         const viewEl = document.getElementById('view-store');
+        const filterTrack = document.getElementById('filter-scroll-track');
+
+        if (filterTrack) {
+          filterTrack.addEventListener('scroll', () => {
+            updateFilterScrollIndicators();
+          }, { passive: true });
+
+          filterTrack.addEventListener('pointerdown', () => {
+            userTouchedFilterBar = true;
+            document.querySelector('[data-filter-pulse-dot]')?.remove();
+          }, { passive: true });
+        }
+
+        window.addEventListener('resize', updateFilterScrollIndicators, { passive: true });
+
         const debouncedSearch = debounce((val) => {
           Store.dispatch({ type: 'SET_SEARCH', searchQuery: val });
         }, 150);
@@ -3539,9 +3994,16 @@
               break;
             }
             case 'set-filter': {
+              userTouchedFilterBar = true;
+              document.querySelector('[data-filter-pulse-dot]')?.remove();
               const current = Store.getState().ui.quickFilter;
               const nextFilter = (current === filter && filter !== 'all') ? 'all' : filter;
               Store.dispatch({ type: 'SET_QUICK_FILTER', quickFilter: nextFilter });
+              break;
+            }
+            case 'reset-filter': {
+              Store.dispatch({ type: 'SET_QUICK_FILTER', quickFilter: 'all' });
+              document.getElementById('filter-scroll-track')?.scrollTo({ left: 0, behavior: 'smooth' });
               break;
             }
             case 'open-cart-sheet': CartSheetView.toggle(true); break;
@@ -3612,20 +4074,6 @@
 
         const justReachedThreshold = isMinOrderMet && !wasMinOrderMet && fx !== null;
         wasMinOrderMet = isMinOrderMet;
-
-        const pillBtn = document.getElementById('filter-btn-cart');
-        const pillCount = document.getElementById('pill-cart-count');
-        pillCount.textContent = count;
-
-        if (count > 0) {
-          pillBtn.className = state.ui.quickFilter === 'cart'
-            ? 'touch-fast btn-tactile relative shrink-0 h-8 flex items-center gap-1.5 px-3.5 rounded-full text-xs font-extrabold transition-all border bg-orange-600 text-white border-orange-600 badge-orange-glow'
-            : 'touch-fast btn-tactile relative shrink-0 h-8 flex items-center gap-1.5 px-3.5 rounded-full text-xs font-extrabold transition-all border bg-orange-500 text-white border-orange-500 badge-orange-glow';
-          pillCount.className = 'w-4 h-4 rounded-full bg-white text-orange-600 flex items-center justify-center text-[10.5px] font-black';
-        } else {
-          pillBtn.className = 'touch-fast btn-tactile relative shrink-0 h-8 flex items-center gap-1.5 px-3 rounded-full text-xs font-extrabold transition-all border bg-white/90 text-gray-700 border-gray-200/90';
-          pillCount.className = 'w-4 h-4 rounded-full bg-white text-gray-800 flex items-center justify-center text-[10.5px] font-black';
-        }
 
         document.getElementById('bottom-total-amount').textContent = Domain.formatJOD(totalAmount);
         document.getElementById('bottom-tax-note')?.classList.toggle('hidden', totalTaxAmount <= 0);
@@ -4160,6 +4608,7 @@
         document.getElementById('set-min-order').value = state.settings.minOrder;
         document.getElementById('set-max-item-qty').value = state.settings.maxItemQty || 0;
         document.getElementById('set-whatsapp').value = state.settings.whatsappNumber;
+        document.getElementById('set-announcement-text').value = state.settings.announcementText || '';
 
         updateLogoPreviewUI();
         updateStatsBar();
@@ -4261,444 +4710,644 @@
         document.getElementById('active-clinics-filter-drawer-count').textContent = count;
         const itemsByCode = state.itemsByCode;
 
-        document.getElementById('active-clinics-filter-drawer-list').innerHTML = entries.map(entry => {
+        document.getElementById('active-clinics-filter-drawer-list').innerHTML = entries.slice(0, 150).map(entry => {
           const matchedItem = itemsByCode.get(entry.code);
-          const displayName = entry.name || (matchedItem ? matchedItem.name : '');
+          const displayName = entry.name || matchedItem?.name || '—';
           return `
-            <div class="px-3 py-1.5 flex items-center justify-between gap-2">
-              <div class="min-w-0 flex-1 truncate">
-                <span class="font-en font-bold text-gray-900">#${escapeHtml(entry.code)}</span>
-                <span class="text-gray-700 mr-1">${displayName ? escapeHtml(displayName) : 'بانتظار المطابقة'}</span>
-                ${entry.maxQty ? `<span class="mr-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[9.5px] font-extrabold">حد أقصى: ${entry.maxQty}</span>` : ''}
+            <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <span class="font-en font-bold text-[#1E3A8A]">#${escapeHtml(entry.code)}</span>
+                <span class="font-en text-gray-800 mr-1.5" dir="ltr">${escapeHtml(displayName)}</span>
               </div>
-              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-200 text-[10px] font-bold shrink-0">${escapeHtml(entry.category || 'عام')}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                ${entry.maxQty !== null ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px]">حد: ${entry.maxQty}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-[10px] max-w-[180px] truncate">${escapeHtml(entry.category)}</span>
+              </div>
             </div>
           `;
         }).join('');
       }
 
-      function renderCatalogImportPreview() {
+      async function handleClinicsFilterUpload(inputEl) {
+        const file = inputEl.files?.[0];
+        if (!file) return;
+        try {
+          const sheets = await ExcelParser.readExcelSheets(file);
+          const { parsedMap, flatEntries, validCount } = ExcelParser.parseClinicsWhitelistSheets(sheets);
+          if (validCount === 0) {
+            showToast('لم يتم العثور على أكواد وبنود صالحة في الملف', 'error');
+            inputEl.value = '';
+            return;
+          }
+
+          Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: parsedMap } });
+
+          const uniqueCodesCount = Object.keys(parsedMap).length;
+          const categoriesCount = new Set(flatEntries.map(x => x.category)).size;
+          const limitedCount = flatEntries.filter(x => x.maxQty !== null).length;
+
+          document.getElementById('clinics-filter-preview-stats').textContent =
+            `تم قراءة ${validCount} سجل (${uniqueCodesCount} كود ضمن ${categoriesCount} بند${limitedCount > 0 ? ` • ${limitedCount} بحد أقصى` : ''}).`;
+
+          document.getElementById('clinics-filter-preview-table').innerHTML = flatEntries.slice(0, 60).map(e => `
+            <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <span class="font-en font-bold text-indigo-700">#${escapeHtml(e.code)}</span>
+                <span class="font-en text-gray-800 mr-1.5" dir="ltr">${escapeHtml(e.name || 'صنف عيادة')}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${e.maxQty !== null ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[10px]">حد: ${e.maxQty}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-[10px] max-w-[180px] truncate">${escapeHtml(e.category)}</span>
+              </div>
+            </div>
+          `).join('');
+
+          document.getElementById('clinics-filter-preview').classList.remove('hidden');
+        } catch (err) {
+          showToast(err?.message || 'تعذر قراءة ملف أصناف وبنود العيادات', 'error');
+        } finally {
+          inputEl.value = '';
+        }
+      }
+
+      async function commitClinicsFilter(replaceExisting = true) {
         const state = Store.getState();
-        const parsed = state.admin.pendingImportItems || [];
-        const suspended = state.admin.suspendedRows || [];
-        const whitelist = state.settings.clinicsWhitelist || {};
-        const hasWhitelist = Object.keys(whitelist).length > 0;
-        const whitelistLookup = hasWhitelist ? Domain.buildWhitelistLookup(whitelist) : null;
+        const pendingMap = state.admin.pendingClinicsWhitelist || {};
+        if (Object.keys(pendingMap).length === 0) {
+          showToast('لا توجد بيانات عيادات معلقة للاعتماد', 'error');
+          return;
+        }
 
-        const matchedClinicsCount = hasWhitelist
-          ? parsed.filter(i => Domain.lookupClinicEntries(i.code, whitelistLookup).length > 0).length
-          : parsed.length;
-        const excludedPharmCount = hasWhitelist ? (parsed.length - matchedClinicsCount) : 0;
+        const nextWhitelist = replaceExisting ? {} : JSON.parse(JSON.stringify(state.settings.clinicsWhitelist || {}));
+        for (const [code, entries] of Object.entries(pendingMap)) {
+          if (!nextWhitelist[code]) nextWhitelist[code] = [];
+          const existingList = Array.isArray(nextWhitelist[code]) ? nextWhitelist[code] : [nextWhitelist[code]];
+          const incomingList = Array.isArray(entries) ? entries : [entries];
 
-        document.getElementById('excel-preview-stats').textContent = hasWhitelist
-          ? `تمت قراءة ${parsed.length} صنف ← سيُعرض ${matchedClinicsCount} للعيادات ويُستثنى ${excludedPharmCount} صيدليات (${suspended.length} معلق).`
-          : `تمت قراءة ${parsed.length} صنف صالح (${suspended.length} معلق).`;
+          for (const inc of incomingList) {
+            const catLower = String(inc.category || '').trim().toLowerCase();
+            const existingIdx = existingList.findIndex(x => String(x.category || '').trim().toLowerCase() === catLower);
+            if (existingIdx >= 0) {
+              existingList[existingIdx] = {
+                ...existingList[existingIdx],
+                name: inc.name || existingList[existingIdx].name || '',
+                maxQty: inc.maxQty !== undefined ? inc.maxQty : (existingList[existingIdx].maxQty ?? null)
+              };
+            } else {
+              existingList.push({
+                category: inc.category,
+                name: inc.name || '',
+                maxQty: inc.maxQty ?? null
+              });
+            }
+          }
+          nextWhitelist[code] = existingList;
+        }
 
-        const previewListEl = document.getElementById('excel-import-preview-list');
-        if (previewListEl) {
-          previewListEl.innerHTML = parsed.slice(0, 30).map(it => {
-            const entries = hasWhitelist ? Domain.lookupClinicEntries(it.code, whitelistLookup) : [];
-            const isExcluded = hasWhitelist && entries.length === 0;
-            const whLabel = hasWhitelist && entries.length > 0
-              ? entries.map(e => e.category).join(' | ')
-              : it.warehouse;
+        const nowTs = Date.now();
+        Store.dispatch({
+          type: 'MERGE_SETTINGS',
+          patch: { clinicsWhitelist: nextWhitelist, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs },
+          reapplyRules: true
+        });
+        Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: {} } });
+        document.getElementById('clinics-filter-preview').classList.add('hidden');
+
+        await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+        CartActions.clampCartToAvailableStock();
+        updateClinicsFilterUI();
+        updateStatsBar();
+        renderItemsList();
+
+        const res = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+        if (res?.ok) {
+          showToast('تم حفظ قائمة أصناف وبنود العيادات ومزامنتها على Firebase', 'success');
+        } else {
+          showToast(`تم الحفظ محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
+        }
+      }
+
+      async function clearClinicsFilter() {
+        const nowTs = Date.now();
+        Store.dispatch({
+          type: 'MERGE_SETTINGS',
+          patch: { clinicsWhitelist: {}, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs },
+          reapplyRules: true
+        });
+        document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
+        document.getElementById('active-clinics-filter-drawer-list').classList.add('hidden');
+
+        await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+        updateClinicsFilterUI();
+        updateStatsBar();
+        renderItemsList();
+
+        const res = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+        if (res?.ok) showToast('تم مسح قائمة بنود العيادات ومزامنة التغيير', 'success');
+        else showToast(`تم المسح محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
+      }
+
+      async function handleExcelUpload(inputEl) {
+        const file = inputEl.files?.[0];
+        if (!file) return;
+        try {
+          const rows = await ExcelParser.readExcelRows(file);
+          const { parsed, suspended } = ExcelParser.parseCatalogRows(rows, Store.getState().settings.codeMemory);
+          Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: parsed, suspendedRows: suspended } });
+
+          const whitelist = Store.getState().settings.clinicsWhitelist || {};
+          const hasWhitelist = Object.keys(whitelist).length > 0;
+          const whitelistLookup = hasWhitelist ? Domain.buildWhitelistLookup(whitelist) : null;
+
+          let matchedCount = 0;
+          let excludedCount = 0;
+          for (const it of parsed) {
+            if (!hasWhitelist) matchedCount++;
+            else if (Domain.lookupClinicEntries(it.code, whitelistLookup).length > 0) matchedCount++;
+            else excludedCount++;
+          }
+
+          document.getElementById('excel-preview-stats').textContent = hasWhitelist
+            ? `إجمالي الملف: ${parsed.length} صنف (مطابق للعيادات: ${matchedCount} • مستثنى صيدليات: ${excludedCount}) • معلقة: ${suspended.length}.`
+            : `تم استخراج ${parsed.length} صنف جاهز، و ${suspended.length} صف معلق للمراجعة.`;
+
+          document.getElementById('excel-import-preview-list').innerHTML = parsed.slice(0, 50).map(p => {
+            const entries = hasWhitelist ? Domain.lookupClinicEntries(p.code, whitelistLookup) : [];
+            const isMatched = !hasWhitelist || entries.length > 0;
+            const catLabel = hasWhitelist
+              ? (isMatched ? entries.map(e => e.category).join(' + ') : 'مستثنى (صيدليات)')
+              : p.warehouse;
             return `
-              <div class="px-3 py-1.5 flex items-center justify-between gap-2 ${isExcluded ? 'opacity-50' : ''}">
-                <div class="min-w-0 flex-1 truncate">
-                  <span class="font-en font-bold text-[#1E3A8A]">#${escapeHtml(it.code)}</span>
-                  <span class="font-en text-gray-900 mr-1" dir="ltr">${escapeHtml(it.name)}</span>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0 text-[10px] font-bold">
-                  <span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#1E3A8A] truncate max-w-[180px]">${escapeHtml(whLabel)}</span>
-                  <span>${Domain.formatJOD(it.price)} د</span>
-                </div>
+              <div class="px-2.5 py-1.5 flex justify-between items-center gap-2 ${isMatched ? '' : 'opacity-50 bg-gray-50'}">
+                <span class="font-en truncate font-bold text-gray-800" dir="ltr" style="text-align:right">#${escapeHtml(p.code)} - ${escapeHtml(p.name)}</span>
+                <span class="shrink-0 font-bold ${isMatched ? 'text-[#1E3A8A]' : 'text-rose-600'} text-[10px] max-w-[200px] truncate">${escapeHtml(catLabel)} (${Domain.formatJOD(p.price)} د)</span>
               </div>
             `;
           }).join('');
+
+          document.getElementById('excel-import-preview').classList.remove('hidden');
+          renderSuspendedRows();
+        } catch (err) {
+          showToast(err?.message || 'تعذر قراءة ملف Excel', 'error');
+        } finally {
+          inputEl.value = '';
+        }
+      }
+
+      async function commitImportedItems() {
+        const pending = Store.getState().admin.pendingImportItems;
+        if (pending.length === 0) {
+          showToast('لا توجد أصناف صالحة للحفظ', 'error');
+          return;
+        }
+
+        const nowTs = Date.now();
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
+        Store.dispatch({ type: 'SET_ITEMS', items: pending, markCatalogLoaded: true });
+        Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: [] } });
+        document.getElementById('excel-import-preview').classList.add('hidden');
+
+        await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+        CartActions.clampCartToAvailableStock();
+        updateStatsBar();
+        renderItemsList();
+
+        const res = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+        if (res?.ok) {
+          showToast(`تم حفظ القائمة على Firebase (${Store.getState().visibleItems.length} بطاقة عيادات)`, 'success');
+        } else {
+          showToast(`تم الحفظ محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
         }
       }
 
       function renderSuspendedRows() {
-        const list = Store.getState().admin.suspendedRows;
-        document.getElementById('suspended-count').textContent = list.length;
-        const container = document.getElementById('suspended-items-list');
+        const listEl = document.getElementById('suspended-items-list');
+        const suspended = Store.getState().admin.suspendedRows;
+        document.getElementById('suspended-count').textContent = suspended.length;
 
-        if (list.length === 0) {
-          container.innerHTML = `<p class="text-gray-400 text-center py-2">لا توجد صفوف معلقة حالياً</p>`;
+        if (suspended.length === 0) {
+          listEl.innerHTML = `<p class="text-gray-400 py-2">لا توجد صفوف معلقة حالياً.</p>`;
           return;
         }
 
-        container.innerHTML = list.map((row, idx) => `
-          <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200 grid grid-cols-2 sm:grid-cols-6 gap-1.5 items-center">
-            <input id="sus-code-${idx}" value="${escapeHtml(row.code)}" placeholder="الكود" class="bg-white border border-gray-300 rounded-lg px-2 py-1 text-[11px]" />
-            <input id="sus-name-${idx}" value="${escapeHtml(row.name)}" placeholder="اسم المادة" class="bg-white border border-gray-300 rounded-lg px-2 py-1 text-[11px] sm:col-span-2" />
-            <input id="sus-wh-${idx}" value="${escapeHtml(row.warehouse)}" placeholder="المستودع" class="bg-white border border-gray-300 rounded-lg px-2 py-1 text-[11px]" />
-            <input id="sus-price-${idx}" type="number" step="0.001" value="${escapeHtml(row.price)}" placeholder="السعر" class="bg-white border border-gray-300 rounded-lg px-2 py-1 text-[11px]" />
-            <button type="button" data-action="approve-suspended" data-index="${idx}" class="touch-fast btn-tactile py-1 px-2 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">✓ اعتماد</button>
+        listEl.innerHTML = suspended.map((row, idx) => `
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+            <div class="flex justify-between font-bold text-amber-900">
+              <span>صف #${row.rowNum} (كود: ${escapeHtml(row.code)})</span>
+              <span>${escapeHtml(row.warehouse)}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5">
+              <input id="sus-name-${idx}" type="text" value="${escapeHtml(row.name)}" placeholder="اسم الصنف" class="sm:col-span-2 bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs" />
+              <input id="sus-price-${idx}" type="number" step="0.01" value="${escapeHtml(row.price)}" placeholder="السعر" class="bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs" />
+              <button type="button" data-action="approve-suspended" data-idx="${idx}" class="touch-fast btn-tactile bg-emerald-600 text-white font-bold rounded-lg py-1 text-xs">اعتماد وحفظ</button>
+            </div>
           </div>
         `).join('');
       }
 
-      function approveSuspendedRow(idx) {
+      async function approveSuspendedRow(idx) {
         const state = Store.getState();
-        const code = Domain.normalizeCodeKey(document.getElementById(`sus-code-${idx}`).value);
+        const row = state.admin.suspendedRows[idx];
         const name = document.getElementById(`sus-name-${idx}`).value.trim();
-        const warehouse = document.getElementById(`sus-wh-${idx}`).value.trim() || 'قسم المستلزمات الطبية';
         const price = parseFloat(document.getElementById(`sus-price-${idx}`).value);
-        const oldRow = state.admin.suspendedRows[idx];
-
-        if (!code || !name || Number.isNaN(price) || price <= 0) {
-          showToast('يرجى إدخال الكود واسم المادة وسعر صحيح', 'error');
+        if (!name || Number.isNaN(price) || price <= 0) {
+          showToast('يرجى إدخال اسم صحيح وسعر أكبر من صفر', 'error');
           return;
         }
 
-        const existingIds = new Set([...state.itemsById.keys(), ...state.admin.pendingImportItems.map(i => i.id)]);
-        const deterministicId = Domain.buildDeterministicItemId(code, warehouse, existingIds);
-        const whCodeKey = Domain.getWarehouseCodeKey(code, warehouse);
-
         const fixedItem = {
-          id: deterministicId,
-          code,
+          id: Domain.buildDeterministicItemId(row.code, row.warehouse, new Set(state.items.map(i => i.id))),
+          code: row.code,
           name,
-          warehouse,
-          originalWarehouse: warehouse,
+          warehouse: row.warehouse,
+          originalWarehouse: row.warehouse,
           price: Domain.round3(price),
-          bonus: Number(oldRow.bonus || 0),
-          tax: Domain.normalizeTaxPercent(oldRow.tax || 0),
-          stock: Domain.normalizeStockValue(oldRow.stock),
-          expiry: oldRow.expiry || '',
+          bonus: row.bonus || 0,
+          tax: Domain.normalizeTaxPercent(row.tax || 0),
+          stock: Domain.normalizeStockValue(row.stock),
+          expiry: row.expiry || '',
           isFlashSale: false,
           isHidden: false
         };
 
-        const nextCodeMemory = {
-          ...(state.settings.codeMemory || {}),
-          [whCodeKey]: { ...(state.settings.codeMemory?.[whCodeKey] || {}), fixedData: fixedItem }
+        const whCodeKey = Domain.getWarehouseCodeKey(row.code, row.warehouse);
+        const nextMemory = {
+          ...state.settings.codeMemory,
+          [whCodeKey]: {
+            ...(state.settings.codeMemory[whCodeKey] || {}),
+            fixedData: {
+              name: fixedItem.name,
+              warehouse: fixedItem.warehouse,
+              price: fixedItem.price,
+              bonus: fixedItem.bonus,
+              tax: fixedItem.tax,
+              stock: fixedItem.stock,
+              expiry: fixedItem.expiry
+            }
+          }
         };
 
-        const nextPending = [...state.admin.pendingImportItems, fixedItem];
-        const nextSuspended = state.admin.suspendedRows.filter((_, i) => i !== idx);
+        const nextSuspended = [...state.admin.suspendedRows];
+        nextSuspended.splice(idx, 1);
 
-        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: nextCodeMemory } });
-        Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: nextPending, suspendedRows: nextSuspended } });
-        StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-        CloudWriteService.saveSettings({ codeMemory: nextCodeMemory });
+        const nowTs = Date.now();
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: nextMemory, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
+        Store.dispatch({ type: 'SET_ITEMS', items: [...state.items, fixedItem], markCatalogLoaded: true });
+        Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { suspendedRows: nextSuspended } });
+
+        await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
         renderSuspendedRows();
-        renderCatalogImportPreview();
-        showToast(`تم اعتماد الصنف (${code})`, 'success');
+        updateStatsBar();
+        renderItemsList();
+
+        const res = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+        if (res?.ok) showToast('تم اعتماد الصنف ومزامنته على Firebase', 'success');
+        else showToast(`تم الاعتماد محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
       }
 
       function renderItemsList() {
         const state = Store.getState();
         const q = (document.getElementById('admin-item-search')?.value || '').trim().toLowerCase();
-        const filtered = state.items.filter(it =>
-          !q || it.name.toLowerCase().includes(q) || String(it.code).toLowerCase().includes(q) || (it.warehouse || '').toLowerCase().includes(q)
-        );
-        const container = document.getElementById('admin-items-list');
+        const activeItems = state.items.filter(it => !it.excludedByClinicFilter);
+        const list = q
+          ? activeItems.filter(it => it.name.toLowerCase().includes(q) || String(it.code).toLowerCase().includes(q) || (it.warehouse || '').toLowerCase().includes(q))
+          : activeItems;
 
-        if (filtered.length === 0) {
-          container.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">لا توجد أصناف</p>`;
+        const container = document.getElementById('admin-items-list');
+        if (list.length === 0) {
+          container.innerHTML = `<p class="text-center text-xs text-gray-500 py-6">لا توجد أصناف عيادات مطابقة للبحث</p>`;
           return;
         }
 
-        container.innerHTML = filtered.slice(0, 120).map(item => `
-          <div class="py-2 flex items-center justify-between gap-2 ${item.isHidden ? 'opacity-50' : ''}">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1">
-                <span class="font-en text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">#${escapeHtml(item.code)}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#1E3A8A]">${escapeHtml(item.warehouse)}</span>
-                ${item.excludedByClinicFilter ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">مستثنى (صيدليات)</span>` : ''}
-                ${item.maxOrderQty ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">حد أقصى: ${item.maxOrderQty}</span>` : ''}
-                <span class="text-[10.5px] font-bold text-[#1E3A8A]">${Domain.formatJOD(item.price)} د</span>
+        container.innerHTML = list.slice(0, 100).map(it => {
+          const taxVal = Domain.normalizeTaxPercent(it.tax);
+          const { limit: effectiveMax } = Domain.getEffectiveMaxQty(it);
+          const beforePrice = Domain.round3(it.price || 0);
+          const afterPrice = Domain.calcDiscountedUnitPrice(beforePrice, it.bonus);
+          const hasDiscount = Number(it.bonus || 0) > 0 && afterPrice < beforePrice;
+          const priceStr = hasDiscount
+            ? `<span class="line-through text-gray-400 font-en">${Domain.formatJOD(beforePrice)}</span> <strong class="text-[#1E3A8A] font-en">${Domain.formatJOD(afterPrice)} د</strong>`
+            : `<strong class="text-gray-800 font-en">${Domain.formatJOD(beforePrice)} د</strong>`;
+
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2 text-[11px]">
+              <div class="min-w-0 flex-1">
+                <p class="font-en font-bold text-gray-900 truncate" dir="ltr" style="text-align:right">#${escapeHtml(it.code)} - ${escapeHtml(it.name)}</p>
+                <p class="text-[10.5px] text-gray-500">${escapeHtml(it.warehouse)} • ${priceStr} • ضريبة ${taxVal}%${effectiveMax !== null ? ` • حد أقصى: <strong class="text-indigo-700">${effectiveMax}</strong>` : ''}</p>
               </div>
-              <p class="font-en text-[11px] font-bold text-gray-900 truncate mt-0.5" dir="ltr" style="text-align:right">${escapeHtml(item.name)}</p>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-action="toggle-flash" data-item-id="${escapeHtml(it.id)}" class="touch-fast btn-tactile px-2 py-1 rounded-lg font-bold border ${it.isFlashSale ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-gray-50 text-gray-500 border-gray-200'}">⚡ عرض</button>
+                <button type="button" data-action="toggle-hide" data-item-id="${escapeHtml(it.id)}" class="touch-fast btn-tactile px-2 py-1 rounded-lg font-bold border ${it.isHidden ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-gray-50 text-gray-600 border-gray-200'}">${it.isHidden ? 'مخفي' : 'ظاهر'}</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-action="toggle-item-flag" data-item-id="${escapeHtml(item.id)}" data-flag="isFlashSale" class="touch-fast btn-tactile px-2 py-1 rounded-lg text-[10.5px] font-extrabold border ${item.isFlashSale ? 'bg-amber-400 text-gray-950 border-amber-500' : 'bg-gray-50 text-gray-500 border-gray-200'}">⚡</button>
-              <button type="button" data-action="toggle-item-flag" data-item-id="${escapeHtml(item.id)}" data-flag="isHidden" class="touch-fast btn-tactile px-2 py-1 rounded-lg text-[10.5px] font-bold border ${item.isHidden ? 'bg-rose-600 text-white border-rose-600' : 'bg-gray-50 text-gray-600 border-gray-200'}">
-                ${item.isHidden ? 'مخفي' : 'ظاهر'}
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
+      }
+
+      function toggleItemFlag(itemId, flag) {
+        const state = Store.getState();
+        const item = state.itemsById.get(itemId);
+        if (!item) return;
+
+        const nextVal = !item[flag];
+        const cleanCode = item.canonicalId || Domain.normalizeCodeKey(item.code);
+        state.items.forEach(it => {
+          if ((it.canonicalId || Domain.normalizeCodeKey(it.code)) === cleanCode) {
+            it[flag] = nextVal;
+          }
+        });
+
+        const origWh = item.originalWarehouse || item.warehouse;
+        const whCodeKey = Domain.getWarehouseCodeKey(cleanCode, origWh);
+        const nextMemory = {
+          ...state.settings.codeMemory,
+          [whCodeKey]: {
+            ...(state.settings.codeMemory[whCodeKey] || {}),
+            isFlashSale: item.isFlashSale,
+            isHidden: item.isHidden
+          }
+        };
+
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: nextMemory } });
+        Store.dispatch({ type: 'REBUILD_INDEXES' });
+        updateStatsBar();
+        renderItemsList();
       }
 
       async function saveCodeMemory() {
-        const state = Store.getState();
-        const memory = { ...(state.settings.codeMemory || {}) };
-        state.items.forEach(item => {
-          const origWh = item.originalWarehouse || item.warehouse || 'قسم المستلزمات الطبية';
-          const whCodeKey = Domain.getWarehouseCodeKey(item.code, origWh);
-          memory[whCodeKey] = {
-            ...(memory[whCodeKey] || {}),
-            isFlashSale: Boolean(item.isFlashSale),
-            isHidden: Boolean(item.isHidden)
-          };
-        });
         const nowTs = Date.now();
-        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: memory, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
-        StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
         await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-        await CloudWriteService.saveSettings({ codeMemory: memory, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs });
-        await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
-        showToast('تم حفظ ومزامنة تعديلات الأصناف مع Firebase', 'success');
+        CartActions.clampCartToAvailableStock();
+
+        const res = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+        if (res?.ok) showToast('تم حفظ التعديلات ومزامنتها على Firebase', 'success');
+        else showToast(`تم الحفظ محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
       }
 
-      async function loadOrders() {
-        const container = document.getElementById('admin-orders-list');
-        container.innerHTML = `<p class="text-center text-gray-500 py-6">جاري جلب سجل الطلبات...</p>`;
-        const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
+      async function executeClearAllItems() {
+        const nowTs = Date.now();
+        Store.dispatch({ type: 'SET_ITEMS', items: [], markCatalogLoaded: true });
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
+        document.getElementById('confirm-clear-box').classList.add('hidden');
+        await ClinicsLocalDB.clearItems();
+        updateStatsBar();
+        renderItemsList();
 
-        let orders = [];
-        let sourceLabel = 'سحابة Firebase';
-        try {
-          const cloudRes = await CloudReadService.fetchOrders(SIXTY_DAYS_MS);
-          orders = cloudRes.orders || [];
-        } catch {
-          const localRes = await ClinicsLocalDB.fetchRecentOrders();
-          orders = localRes.orders || [];
-          sourceLabel = 'النسخة المحلية';
-        }
+        const res = await CloudWriteService.saveCatalog([], nowTs);
+        if (res?.ok) showToast('تم مسح القائمة ومزامنة التغيير على Firebase', 'success');
+        else showToast(`تم المسح محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
+      }
 
-        if (orders.length === 0) {
-          container.innerHTML = `<p class="text-center text-gray-500 py-6">لا توجد طلبات مسجلة خلال آخر 60 يوماً</p>`;
+      function renderOrdersListHTML(orders) {
+        const listEl = document.getElementById('admin-orders-list');
+        if (!orders || orders.length === 0) {
+          listEl.innerHTML = `<p class="text-center text-gray-500 py-6">لا توجد طلبات مسجلة خلال آخر 60 يوماً</p>`;
           return;
         }
 
-        container.innerHTML = `
-          <div class="text-[10.5px] font-bold text-gray-500 px-1">عرض ${orders.length} طلب (${sourceLabel})</div>
-          ${orders.map(o => {
-            const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('ar-JO') : 'حديث';
-            const itemsListHtml = (o.items || []).map(it =>
-              `<div class="flex justify-between py-0.5 text-[10.5px]"><span>${escapeHtml(it.name)} (×${it.qty})</span><span class="font-bold">${Domain.formatJOD(it.lineTotal)} د</span></div>`
-            ).join('');
-            return `
-              <div class="border border-gray-200 rounded-xl p-2.5 space-y-1.5 bg-gray-50/70">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <h4 class="font-extrabold text-gray-900">${escapeHtml(o.clinicName || 'عيادة')} • <span class="text-[#1E3A8A]">${escapeHtml(o.requesterName || '')}</span></h4>
-                    <p class="text-[10.5px] text-gray-500">${escapeHtml(o.clinicPhone || '')} • ${dateStr}</p>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-full bg-blue-100 text-[#1E3A8A] font-black">${Domain.formatJOD(o.totalAmount)} د.أ</span>
-                </div>
-                <div class="bg-white rounded-lg p-2 border border-gray-100 divide-y divide-gray-50">${itemsListHtml}</div>
+        listEl.innerHTML = orders.map(o => {
+          const dt = o.createdAt
+            ? new Date(o.createdAt).toLocaleString('ar-JO', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+            : '';
+          const itemsLines = (o.items || []).map(it =>
+            `• ${escapeHtml(it.name)} (الكمية: ${it.qty} × ${Domain.formatJOD(Domain.calcDiscountedUnitPrice(it.price, it.bonus))} د = ${Domain.formatJOD(it.lineTotal)} د)`
+          ).join('<br>');
+
+          return `
+            <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/70 space-y-1.5">
+              <div class="flex flex-wrap justify-between items-center gap-1 font-extrabold text-gray-900">
+                <span>🏥 ${escapeHtml(o.clinicName || 'عيادة')} — ${escapeHtml(o.requesterName || '')}</span>
+                <span class="text-[#1E3A8A]">${Domain.formatJOD(o.totalAmount)} د.أ</span>
               </div>
-            `;
-          }).join('')}
-        `;
+              <p class="text-[10.5px] text-gray-500">📞 ${escapeHtml(o.clinicPhone || '')} • 📍 ${escapeHtml(o.clinicArea || 'غير محدد')} • 🕒 ${dt}</p>
+              ${o.notes ? `<p class="text-[10.5px] text-amber-800 bg-amber-50 px-2 py-1 rounded-lg">ملاحظات: ${escapeHtml(o.notes)}</p>` : ''}
+              <details class="pt-1">
+                <summary class="cursor-pointer font-bold text-[#1E3A8A] text-[10.5px]">عرض تفاصيل الأصناف (${o.itemCount || o.items?.length || 0})</summary>
+                <div class="mt-1.5 p-2 bg-white rounded-lg border border-gray-200 leading-relaxed text-[10.5px] text-gray-700">${itemsLines}</div>
+              </details>
+            </div>
+          `;
+        }).join('');
       }
 
-      async function compressLogoImageFile(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-              const MAX_DIM = 220;
-              let w = img.width;
-              let h = img.height;
-              if (w > MAX_DIM || h > MAX_DIM) {
-                if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
-                else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.clearRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/png'));
-            };
-            img.onerror = () => reject(new Error('تعذر قراءة الصورة'));
-            img.src = ev.target.result;
-          };
-          reader.onerror = () => reject(new Error('فشل تحميل الملف'));
-          reader.readAsDataURL(file);
+      async function loadOrders() {
+        const listEl = document.getElementById('admin-orders-list');
+        listEl.innerHTML = `<p class="text-center text-gray-400 py-6">جاري تحميل سجل الطلبات من Firebase...</p>`;
+
+        const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
+        let cloudOrders = [];
+        try {
+          const res = await CloudReadService.fetchOrders(SIXTY_DAYS_MS);
+          cloudOrders = res.orders || [];
+        } catch (err) {
+          console.warn('Cloud orders read fallback to local:', err?.code || err?.message);
+        }
+
+        const localRes = await ClinicsLocalDB.fetchRecentOrders();
+        const localOrders = localRes.orders || [];
+
+        const mergedMap = new Map();
+        [...cloudOrders, ...localOrders].forEach(o => {
+          const key = `${o.createdAt || 0}_${o.clinicPhone || ''}_${o.totalAmount || 0}`;
+          if (!mergedMap.has(key)) mergedMap.set(key, o);
         });
+
+        const mergedList = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderOrdersListHTML(mergedList);
+      }
+
+      async function handleLogoUpload(inputEl) {
+        const file = inputEl.files?.[0];
+        if (!file) return;
+
+        try {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                const MAX_SIZE = 160;
+                const scale = Math.min(1, MAX_SIZE / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/png'));
+              };
+              img.onerror = () => reject(new Error('تعذر معالجة الصورة'));
+              img.src = reader.result;
+            };
+            reader.onerror = () => reject(new Error('تعذر قراءة الملف'));
+            reader.readAsDataURL(file);
+          });
+
+          updateLogoPreviewUI();
+          updateHeaderLogoUI();
+          const res = await CloudWriteService.saveSettings({ logoUrl: dataUrl });
+          updateLogoPreviewUI();
+          updateHeaderLogoUI();
+          if (res?.ok) showToast('تم تحديث الشعار ومزامنته على Firebase', 'success');
+          else showToast(`تم حفظ الشعار محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
+        } catch (err) {
+          showToast(err?.message || 'حدث خطأ أثناء رفع الشعار', 'error');
+        } finally {
+          inputEl.value = '';
+        }
+      }
+
+      async function clearWarehouseLogo() {
+        updateLogoPreviewUI();
+        updateHeaderLogoUI();
+        const res = await CloudWriteService.saveSettings({ logoUrl: '' });
+        updateLogoPreviewUI();
+        updateHeaderLogoUI();
+        if (res?.ok) showToast('تمت إزالة الشعار من البوابة وFirebase', 'success');
+        else showToast(`تمت الإزالة محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
+      }
+
+      async function saveSettings() {
+        const minOrder = parseFloat(document.getElementById('set-min-order').value);
+        const maxItemQty = Math.max(0, Math.floor(Number(document.getElementById('set-max-item-qty').value) || 0));
+        const whatsappNumber = document.getElementById('set-whatsapp').value.trim();
+        const announcementText = (document.getElementById('set-announcement-text')?.value || '').trim();
+
+        const patch = {
+          minOrder: Number.isNaN(minOrder) ? 30 : minOrder,
+          maxItemQty,
+          whatsappNumber: whatsappNumber || '962790000000',
+          announcementText
+        };
+
+        const res = await CloudWriteService.saveSettings(patch);
+        CartActions.clampCartToAvailableStock();
+        CartSheetView.updateBottomBar();
+        if (res?.ok) showToast('تم حفظ الإعدادات ومزامنتها على Firebase', 'success');
+        else showToast(`تم حفظ الإعدادات محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
+      }
+
+      function exportBackupJson() {
+        const state = Store.getState();
+        const payload = {
+          version: 'altamayoz-clinics-v2',
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          items: state.items.filter(it => !it.excludedByClinicFilter)
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `AlTamayoz_Clinics_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير ملف النسخة الاحتياطية بنجاح', 'success');
+      }
+
+      async function importBackupJson(inputEl) {
+        const file = inputEl.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
+            throw new Error('صيغة ملف النسخة الاحتياطية غير صالحة');
+          }
+
+          const nowTs = Date.now();
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { ...parsed.settings, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
+            StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
+          }
+
+          Store.dispatch({ type: 'SET_ITEMS', items: parsed.items, markCatalogLoaded: true });
+          await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
+          CartActions.clampCartToAvailableStock();
+
+          document.getElementById('set-min-order').value = Store.getState().settings.minOrder;
+          document.getElementById('set-max-item-qty').value = Store.getState().settings.maxItemQty || 0;
+          document.getElementById('set-whatsapp').value = Store.getState().settings.whatsappNumber;
+          document.getElementById('set-announcement-text').value = Store.getState().settings.announcementText || '';
+
+          updateLogoPreviewUI();
+          updateHeaderLogoUI();
+          updateClinicsFilterUI();
+          updateStatsBar();
+          renderItemsList();
+
+          const res = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+          if (res?.ok) showToast(`تم استيراد النسخة ومزامنتها على Firebase (${parsed.items.length} صنف)`, 'success');
+          else showToast(`تم الاستيراد محلياً، تعذرت المزامنة: ${res?.reason || ''}`, 'error');
+        } catch (err) {
+          showToast(err?.message || 'تعذر استيراد ملف النسخة الاحتياطية', 'error');
+        } finally {
+          inputEl.value = '';
+        }
       }
 
       function bindDelegatedListeners() {
-        document.getElementById('admin-login-modal').addEventListener('click', (event) => {
+        const modalEl = document.getElementById('admin-login-modal');
+        const adminEl = document.getElementById('view-admin');
+
+        modalEl.addEventListener('click', (event) => {
+          if (event.target === modalEl) {
+            closeModal();
+            return;
+          }
           const trigger = event.target.closest('[data-action]');
           if (!trigger) return;
           if (trigger.dataset.action === 'close-admin-modal') closeModal();
-          if (trigger.dataset.action === 'submit-admin-login') submitLogin();
+          else if (trigger.dataset.action === 'submit-admin-login') submitLogin();
         });
 
-        document.getElementById('admin-login-pass').addEventListener('keydown', (event) => {
-          if (event.key === 'Enter') {
+        modalEl.addEventListener('keydown', (event) => {
+          if (event.target.dataset.action === 'login-pass-input' && event.key === 'Enter') {
             event.preventDefault();
             submitLogin();
           }
         });
 
-        const adminEl = document.getElementById('view-admin');
-
         adminEl.addEventListener('click', async (event) => {
           const trigger = event.target.closest('[data-action]');
           if (!trigger) return;
-          const { action, tab, template, index, itemId, flag, replace } = trigger.dataset;
+          const { action, tab, idx, itemId, template, replace } = trigger.dataset;
 
           switch (action) {
             case 'exit-admin': exitDashboard(); break;
-            case 'logout-admin': await logout(); break;
+            case 'logout-admin': logout(); break;
             case 'switch-admin-tab': switchTab(tab); break;
-            case 'download-template': await ExcelParser.downloadTemplate(template); break;
+            case 'download-template': ExcelParser.downloadTemplate(template || 'items'); break;
             case 'show-confirm-clear-items': document.getElementById('confirm-clear-box').classList.remove('hidden'); break;
             case 'hide-confirm-clear-items': document.getElementById('confirm-clear-box').classList.add('hidden'); break;
-            case 'execute-clear-items': {
-              const nowTs = Date.now();
-              Store.dispatch({ type: 'SET_ITEMS', items: [], markCatalogLoaded: true });
-              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
-              await ClinicsLocalDB.clearItems();
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              await CloudWriteService.saveCatalog([], nowTs);
-              document.getElementById('confirm-clear-box').classList.add('hidden');
-              updateStatsBar();
-              renderItemsList();
-              showToast('تم حذف القائمة ومزامنة الحذف مع Firebase', 'success');
-              break;
-            }
-            case 'commit-imported-items': {
-              const state = Store.getState();
-              const pending = state.admin.pendingImportItems;
-              if (pending.length === 0) return;
-
-              const updatedAtTs = Date.now();
-              const newMemory = { ...(state.settings.codeMemory || {}) };
-              pending.forEach(it => {
-                const origWh = it.originalWarehouse || it.warehouse || 'قسم المستلزمات الطبية';
-                const whCodeKey = Domain.getWarehouseCodeKey(it.code, origWh);
-                newMemory[whCodeKey] = {
-                  ...(newMemory[whCodeKey] || {}),
-                  isFlashSale: Boolean(it.isFlashSale),
-                  isHidden: Boolean(it.isHidden)
-                };
-              });
-
-              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: newMemory, lastUpdatedAt: updatedAtTs, catalogUpdatedAt: updatedAtTs } });
-              Store.dispatch({ type: 'SET_ITEMS', items: pending, markCatalogLoaded: true });
-              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: [] } });
-
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              await ClinicsLocalDB.setItems(Store.getState().items, updatedAtTs);
-              const cloudRes = await CloudWriteService.saveCatalog(Store.getState().items, updatedAtTs);
-
-              document.getElementById('excel-import-preview').classList.add('hidden');
-              updateStatsBar();
-              updateClinicsFilterUI();
-              renderItemsList();
-              updateLastUpdatedUI();
-
-              if (cloudRes?.ok) {
-                showToast(`تم اعتماد ${Store.getState().visibleItems.length} صنف عيادات ومزامنتها على Firebase بنجاح`, 'success');
-              } else {
-                showToast(`تم الحفظ محلياً في IndexedDB ولكن تعذرت المزامنة السحابية: ${cloudRes?.reason || ''}`, 'error');
-              }
-              break;
-            }
-            case 'show-confirm-clear-clinics-filter':
-              document.getElementById('confirm-clear-clinics-filter-box').classList.remove('hidden');
-              break;
-            case 'hide-confirm-clear-clinics-filter':
-              document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
-              break;
-            case 'execute-clear-clinics-filter': {
-              const nowTs = Date.now();
-              Store.dispatch({
-                type: 'MERGE_SETTINGS',
-                patch: { clinicsWhitelist: {}, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs },
-                reapplyRules: true
-              });
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-              await CloudWriteService.saveSettings({ clinicsWhitelist: {}, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs });
-              await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
-              document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
-              updateStatsBar();
-              updateClinicsFilterUI();
-              renderItemsList();
-              showToast('تم إلغاء تصفية بنود العيادات وإظهار كامل القائمة', 'success');
-              break;
-            }
-            case 'commit-clinics-filter': {
-              const state = Store.getState();
-              const pendingWl = state.admin.pendingClinicsWhitelist || {};
-              if (Object.keys(pendingWl).length === 0) return;
-
-              const isReplace = replace === '1';
-              let nextWhitelist = {};
-
-              if (isReplace) {
-                nextWhitelist = pendingWl;
-              } else {
-                nextWhitelist = { ...(state.settings.clinicsWhitelist || {}) };
-                for (const [code, newEntries] of Object.entries(pendingWl)) {
-                  const existing = Array.isArray(nextWhitelist[code])
-                    ? [...nextWhitelist[code]]
-                    : (nextWhitelist[code] ? [nextWhitelist[code]] : []);
-                  const incomingList = Array.isArray(newEntries) ? newEntries : [newEntries];
-                  for (const inc of incomingList) {
-                    const existingIdx = existing.findIndex(e => String(e.category || '').toLowerCase() === String(inc.category || '').toLowerCase());
-                    if (existingIdx === -1) {
-                      existing.push(inc);
-                    } else if (inc.maxQty) {
-                      existing[existingIdx] = {
-                        ...existing[existingIdx],
-                        maxQty: existing[existingIdx].maxQty ? Math.min(existing[existingIdx].maxQty, inc.maxQty) : inc.maxQty
-                      };
-                    }
-                  }
-                  nextWhitelist[code] = existing;
-                }
-              }
-
-              const nowTs = Date.now();
-              Store.dispatch({
-                type: 'MERGE_SETTINGS',
-                patch: { clinicsWhitelist: nextWhitelist, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs },
-                reapplyRules: true
-              });
-              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: {} } });
-
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-              const settingsRes = await CloudWriteService.saveSettings({ clinicsWhitelist: nextWhitelist, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs });
-              const catalogRes = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
-
-              document.getElementById('clinics-filter-preview').classList.add('hidden');
-              updateStatsBar();
-              updateClinicsFilterUI();
-              renderItemsList();
-
-              if (settingsRes?.ok && catalogRes?.ok) {
-                showToast(`تم تفعيل بنود العيادات وحفظها في Firebase (${Store.getState().visibleItems.length} صنف ظاهر)`, 'success');
-              } else {
-                showToast(`تم التفعيل محلياً ولكن تعذرت المزامنة مع Firebase: ${settingsRes?.reason || catalogRes?.reason || ''}`, 'error');
-              }
-              break;
-            }
+            case 'execute-clear-items': executeClearAllItems(); break;
+            case 'commit-imported-items': commitImportedItems(); break;
+            case 'show-confirm-clear-clinics-filter': document.getElementById('confirm-clear-clinics-filter-box').classList.remove('hidden'); break;
+            case 'hide-confirm-clear-clinics-filter': document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden'); break;
+            case 'execute-clear-clinics-filter': clearClinicsFilter(); break;
+            case 'commit-clinics-filter': commitClinicsFilter(replace !== '0'); break;
             case 'toggle-active-clinics-filter': {
-              const drawerList = document.getElementById('active-clinics-filter-drawer-list');
+              const drawer = document.getElementById('active-clinics-filter-drawer-list');
               const arrow = document.getElementById('active-clinics-filter-drawer-arrow');
-              const isHidden = drawerList.classList.contains('hidden');
-              drawerList.classList.toggle('hidden', !isHidden);
-              arrow.textContent = isHidden ? '▲' : '▼';
+              const isHidden = drawer.classList.toggle('hidden');
+              arrow.textContent = isHidden ? '▼' : '▲';
               break;
             }
-            case 'approve-suspended': approveSuspendedRow(parseInt(index, 10)); break;
-            case 'toggle-item-flag': {
-              const item = Store.getState().itemsById.get(itemId);
-              if (item && (flag === 'isFlashSale' || flag === 'isHidden')) {
-                item[flag] = !item[flag];
-                Store.dispatch({ type: 'REBUILD_INDEXES' });
-                updateStatsBar();
-                renderItemsList();
+            case 'approve-suspended': approveSuspendedRow(parseInt(idx, 10)); break;
+            case 'toggle-flash': toggleItemFlag(itemId, 'isFlashSale'); break;
+            case 'toggle-hide': toggleItemFlag(itemId, 'isHidden'); break;
+            case 'save-code-memory': saveCodeMemory(); break;
+            case 'reload-orders': loadOrders(); break;
+            case 'clear-warehouse-logo': clearWarehouseLogo(); break;
+            case 'clear-announcement-text': {
+              const annInput = document.getElementById('set-announcement-text');
+              if (annInput) {
+                annInput.value = '';
+                annInput.focus();
               }
               break;
             }
-            case 'save-code-memory': await saveCodeMemory(); break;
-            case 'reload-orders': await loadOrders(); break;
+            case 'save-admin-settings': saveSettings(); break;
             case 'test-cloud-connection': {
               trigger.disabled = true;
               trigger.textContent = '⏳ جاري الفحص...';
@@ -4708,164 +5357,40 @@
               showToast(res.message, res.ok ? 'success' : 'error');
               break;
             }
-            case 'clear-warehouse-logo': {
-              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { logoUrl: '' } });
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              await CloudWriteService.saveSettings({ logoUrl: '' });
-              updateLogoPreviewUI();
-              applyHeaderLogoUI('');
-              showToast('تمت إزالة الشعار', 'success');
-              break;
-            }
-            case 'save-admin-settings': {
-              const patch = {
-                minOrder: parseFloat(document.getElementById('set-min-order').value) || 30,
-                maxItemQty: Math.max(0, parseInt(document.getElementById('set-max-item-qty').value, 10) || 0),
-                whatsappNumber: document.getElementById('set-whatsapp').value.trim() || '962790000000'
-              };
-              const res = await CloudWriteService.saveSettings(patch);
-              CartActions.clampCartToAvailableStock();
-              showToast(res?.ok ? 'تم حفظ ومزامنة الإعدادات على Firebase' : `تم الحفظ محلياً (فشلت المزامنة: ${res?.reason || ''})`, res?.ok ? 'success' : 'error');
-              break;
-            }
-            case 'export-backup-json': {
-              const state = Store.getState();
-              const payload = {
-                version: 'altamayoz-clinics-v2',
-                exportedAt: new Date().toISOString(),
-                settings: state.settings,
-                items: state.items
-              };
-              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `altamayoz-clinics-backup-${new Date().toISOString().slice(0, 10)}.json`;
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              URL.revokeObjectURL(url);
-              showToast('تم تنزيل ملف النسخة الاحتياطية (.json)', 'success');
-              break;
-            }
+            case 'export-backup-json': exportBackupJson(); break;
           }
         });
 
-        adminEl.addEventListener('change', async (event) => {
-          const { action } = event.target.dataset;
-
-          if (action === 'upload-catalog-excel') {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-              const rows = await ExcelParser.readExcelRows(file);
-              const { parsed, suspended } = ExcelParser.parseCatalogRows(rows, Store.getState().settings.codeMemory);
-              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: parsed, suspendedRows: suspended } });
-              renderCatalogImportPreview();
-              document.getElementById('excel-import-preview').classList.remove('hidden');
-              renderSuspendedRows();
-              showToast(`تمت قراءة ${parsed.length} صنف — اضغط "اعتماد وحفظ على Firebase" للتفعيل`, 'info');
-            } catch (err) {
-              console.error('Excel catalog import error:', err);
-              showToast(err?.message || 'تعذر قراءة ملف Excel، تأكد من صيغة الملف', 'error');
-            } finally {
-              event.target.value = '';
-            }
-          }
-
-          if (action === 'upload-clinics-filter-excel') {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-              const sheets = await ExcelParser.readExcelSheets(file);
-              const { parsedMap, flatEntries, validCount } = ExcelParser.parseClinicsWhitelistSheets(sheets);
-              if (validCount === 0) {
-                showToast('لم يتم العثور على أكواد أو بنود صالحة في الملف', 'error');
-                return;
-              }
-              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: parsedMap } });
-              const uniqueCodes = Object.keys(parsedMap).length;
-              const categoriesCount = new Set(flatEntries.map(x => x.category)).size;
-              document.getElementById('clinics-filter-preview-stats').textContent =
-                `تمت قراءة ${validCount} سجل (${uniqueCodes} صنف في ${categoriesCount} بند) — اضغط اعتماد لتفعيلها.`;
-
-              document.getElementById('clinics-filter-preview-table').innerHTML = flatEntries.slice(0, 40).map(entry => `
-                <div class="px-3 py-1.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1 truncate">
-                    <span class="font-en font-bold text-indigo-900">#${escapeHtml(entry.code)}</span>
-                    <span class="text-gray-800 mr-1">${escapeHtml(entry.name || '—')}</span>
-                    ${entry.maxQty ? `<span class="mr-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[9.5px] font-extrabold">حد أقصى: ${entry.maxQty}</span>` : ''}
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold shrink-0">${escapeHtml(entry.category)}</span>
-                </div>
-              `).join('');
-
-              document.getElementById('clinics-filter-preview').classList.remove('hidden');
-            } catch (err) {
-              console.error('Clinics filter excel import error:', err);
-              showToast(err?.message || 'تعذر قراءة ملف أصناف وبنود العيادات', 'error');
-            } finally {
-              event.target.value = '';
-            }
-          }
-
-          if (action === 'upload-logo-file') {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-              const compressedDataUrl = await compressLogoImageFile(file);
-              Store.dispatch({ type: 'MERGE_SETTINGS', patch: { logoUrl: compressedDataUrl } });
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              await CloudWriteService.saveSettings({ logoUrl: compressedDataUrl });
-              updateLogoPreviewUI();
-              applyHeaderLogoUI(compressedDataUrl);
-              showToast('تم رفع الشعار ومزامنته مع Firebase', 'success');
-            } catch (err) {
-              showToast(err?.message || 'تعذر تحميل الشعار', 'error');
-            } finally {
-              event.target.value = '';
-            }
-          }
-
-          if (action === 'import-backup-json') {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-              const text = await file.text();
-              const data = JSON.parse(text);
-              if (!Array.isArray(data?.items)) throw new Error('صيغة ملف غير صالحة');
-              const nowTs = Date.now();
-              if (data.settings && typeof data.settings === 'object') {
-                Store.dispatch({ type: 'MERGE_SETTINGS', patch: { ...data.settings, lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
-              }
-              Store.dispatch({ type: 'SET_ITEMS', items: data.items, markCatalogLoaded: true });
-              StorageRepo.set(LS_KEYS.SETTINGS, Store.getState().settings);
-              await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-              await CloudWriteService.saveSettings(Store.getState().settings);
-              await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
-              updateStatsBar();
-              updateClinicsFilterUI();
-              renderItemsList();
-              updateLastUpdatedUI();
-              showToast(`تم استيراد ${data.items.length} صنف ومزامنتها مع Firebase`, 'success');
-            } catch {
-              showToast('فشل استيراد ملف النسخة الاحتياطية', 'error');
-            } finally {
-              event.target.value = '';
-            }
-          }
+        adminEl.addEventListener('change', (event) => {
+          const action = event.target.dataset.action;
+          if (action === 'upload-catalog-excel') handleExcelUpload(event.target);
+          else if (action === 'upload-clinics-filter-excel') handleClinicsFilterUpload(event.target);
+          else if (action === 'upload-logo-file') handleLogoUpload(event.target);
+          else if (action === 'import-backup-json') importBackupJson(event.target);
         });
 
+        const debouncedAdminSearch = debounce(() => renderItemsList(), 150);
         adminEl.addEventListener('input', (event) => {
-          if (event.target.dataset.action === 'admin-item-search') renderItemsList();
+          if (event.target.dataset.action === 'admin-item-search') debouncedAdminSearch();
         });
       }
 
-      return { openModal, closeModal, showDashboard, updateStatsBar, updateClinicsFilterUI, renderItemsList, bindDelegatedListeners };
+      return {
+        openModal,
+        closeModal,
+        showDashboard,
+        exitDashboard,
+        updateStatsBar,
+        updateLogoPreviewUI,
+        updateClinicsFilterUI,
+        renderItemsList,
+        renderSuspendedRows,
+        bindDelegatedListeners
+      };
     })();
 
     // =========================================================================
-    // 15. HARDWARE BACK BUTTON & HISTORY STACK MANAGER
+    // 15. MOBILE BACK BUTTON & HISTORY LAYER MANAGER
     // =========================================================================
     const NavigationHistory = (() => {
       const layerStack = [];
@@ -4873,59 +5398,55 @@
 
       function pushLayer(layerName) {
         if (isHandlingPopState) return;
-        const idx = layerStack.indexOf(layerName);
-        if (idx !== -1) layerStack.splice(idx, 1);
+        if (layerStack[layerStack.length - 1] === layerName) return;
         layerStack.push(layerName);
         try {
-          window.history.pushState({ namathejLayer: layerName, depth: layerStack.length }, '');
+          window.history.pushState({ clinicPortalLayer: layerName }, '');
         } catch {}
       }
 
-      function removeLayer(layerName, skipBack = false) {
-        const idx = layerStack.indexOf(layerName);
+      function removeLayer(layerName, skipHistory = false) {
+        if (isHandlingPopState) return;
+        const idx = layerStack.lastIndexOf(layerName);
         if (idx === -1) return;
-        layerStack.splice(idx, 1);
-        if (!isHandlingPopState && !skipBack && window.history.state?.namathejLayer === layerName) {
+        layerStack.splice(idx);
+        if (!skipHistory && window.history.state?.clinicPortalLayer === layerName) {
           try {
             window.history.back();
           } catch {}
         }
       }
 
-      function init() {
+      function closeTopLayerFromBack() {
+        const topLayer = layerStack.pop();
+        if (!topLayer) return;
+
+        isHandlingPopState = true;
         try {
-          window.history.replaceState({ namathejLayer: 'store', depth: 0 }, '');
-        } catch {}
+          if (topLayer === 'cart-sheet') {
+            CartSheetView.toggle(false, true);
+          } else if (topLayer === 'admin-login') {
+            AdminView.closeModal(true);
+          } else if (topLayer === 'checkout') {
+            document.getElementById('view-checkout').classList.add('hidden');
+            document.getElementById('view-store').classList.remove('hidden');
+            StoreView.render();
+          } else if (topLayer === 'admin-dashboard') {
+            document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('view-checkout').classList.add('hidden');
+            document.getElementById('view-store').classList.remove('hidden');
+            CartActions.clampCartToAvailableStock();
+            StoreView.render();
+          }
+        } finally {
+          isHandlingPopState = false;
+        }
+      }
 
+      function init() {
         window.addEventListener('popstate', () => {
-          if (layerStack.length === 0) return;
-
-          const topLayer = layerStack.pop();
-          isHandlingPopState = true;
-          try {
-            switch (topLayer) {
-              case 'cart-sheet':
-                CartSheetView.toggle(false, true);
-                break;
-              case 'admin-login':
-                AdminView.closeModal(true);
-                break;
-              case 'checkout':
-                document.getElementById('view-checkout')?.classList.add('hidden');
-                document.getElementById('view-store')?.classList.remove('hidden');
-                StoreView.render();
-                break;
-              case 'admin-dashboard':
-                document.getElementById('view-admin')?.classList.add('hidden');
-                document.getElementById('view-checkout')?.classList.add('hidden');
-                document.getElementById('view-store')?.classList.remove('hidden');
-                CartActions.clampCartToAvailableStock();
-                StoreView.render();
-                updateLastUpdatedUI();
-                break;
-            }
-          } finally {
-            isHandlingPopState = false;
+          if (layerStack.length > 0) {
+            closeTopLayerFromBack();
           }
         });
       }
@@ -4934,10 +5455,10 @@
     })();
 
     // =========================================================================
-    // 16. GLOBAL HEADER & CLOUD STATUS UI
+    // 16. GLOBAL HEADER, ANNOUNCEMENT BAR & STATUS SYNC
     // =========================================================================
-    function applyHeaderLogoUI(logoUrl) {
-      const safeUrl = Domain.sanitizeImageUrl(logoUrl);
+    function updateHeaderLogoUI() {
+      const safeUrl = Domain.sanitizeImageUrl(Store.getState().settings.logoUrl);
       const headerImg = document.getElementById('header-logo-img');
       const headerFallback = document.getElementById('header-logo-fallback');
       if (!headerImg || !headerFallback) return;
@@ -4953,136 +5474,153 @@
       }
     }
 
+    function updateAnnouncementBarUI() {
+      const barEl = document.getElementById('store-announcement-bar');
+      const textEl = document.getElementById('store-announcement-text');
+      if (!barEl || !textEl) return;
+
+      const text = String(Store.getState().settings.announcementText || '').trim();
+      if (!text) {
+        textEl.textContent = '';
+        barEl.classList.add('hidden');
+        return;
+      }
+
+      textEl.textContent = text;
+      barEl.classList.remove('hidden');
+    }
+
     function updateLastUpdatedUI() {
       const state = Store.getState();
       const subtitleEl = document.getElementById('header-subtitle');
-      const dotEl = document.getElementById('cloud-status-dot');
+      if (!subtitleEl) return;
+
       const formatted = formatLastUpdatedText(state.settings.lastUpdatedAt);
-      const cloudStatus = state.cloudSync?.status || 'idle';
+      const whCount = state.itemsByWarehouse.size;
 
-      if (dotEl) {
-        if (cloudStatus === 'syncing') dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping inline-block shrink-0';
-        else if (cloudStatus === 'degraded') dotEl.className = 'w-2 h-2 rounded-full bg-rose-500 inline-block shrink-0';
-        else dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0';
-      }
-
-      if (subtitleEl) {
-        if (cloudStatus === 'syncing') {
-          subtitleEl.textContent = 'جاري المزامنة مع Firebase...';
-        } else if (cloudStatus === 'degraded') {
-          subtitleEl.textContent = formatted ? `وضع محلي • آخر تحديث: ${formatted}` : 'وضع محلي (تعذر الاتصال بالسحابة)';
-        } else {
-          subtitleEl.textContent = formatted ? `آخر تحديث: ${formatted}` : 'بوابة طلبات العيادات المعتمدة';
-        }
+      if (whCount > 0) {
+        subtitleEl.textContent = `${whCount} تصنيف/بند${formatted ? ` • آخر تحديث: ${formatted}` : ''}`;
+      } else if (state.cloudSync.status === 'degraded') {
+        subtitleEl.textContent = 'متصل بالذاكرة المحلية (تعذر الوصول للسحابة)';
+      } else if (state.isInitialSyncing) {
+        subtitleEl.textContent = 'جاري جلب الأصناف من Firebase...';
+      } else {
+        subtitleEl.textContent = 'متصل بمشروع altamayoz-clinic';
       }
     }
 
     function updateCloudIndicatorUI() {
-      const state = Store.getState();
-      const emailBadge = document.getElementById('admin-auth-email-badge');
-      const syncPill = document.getElementById('admin-cloud-sync-pill');
-      if (emailBadge) {
-        emailBadge.textContent = state.auth.adminEmail || 'altamayoz-clinic';
-      }
-      if (syncPill) {
-        const st = state.cloudSync?.status || 'online';
-        if (st === 'syncing') {
-          syncPill.textContent = 'جاري المزامنة...';
-          syncPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
-        } else if (st === 'degraded') {
-          syncPill.textContent = 'تنبيه اتصال ⚠️';
-          syncPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30';
+      const { status, lastError } = Store.getState().cloudSync;
+      const dotEl = document.getElementById('cloud-status-dot');
+      const adminPill = document.getElementById('admin-cloud-sync-pill');
+      const authBadge = document.getElementById('admin-auth-email-badge');
+
+      if (dotEl) {
+        if (status === 'syncing') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping inline-block shrink-0';
+        } else if (status === 'degraded') {
+          dotEl.className = 'w-2 h-2 rounded-full bg-rose-500 inline-block shrink-0';
         } else {
-          syncPill.textContent = 'Firebase جاهز ✓';
-          syncPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0';
         }
+      }
+
+      if (adminPill) {
+        if (status === 'syncing') {
+          adminPill.textContent = 'جاري الحفظ في Firebase...';
+          adminPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+        } else if (status === 'degraded') {
+          adminPill.textContent = `تنبيه سحابي: ${lastError || 'غير متصل'}`;
+          adminPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30';
+        } else {
+          adminPill.textContent = 'Firebase متزامن ✓';
+          adminPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        }
+      }
+
+      if (authBadge) {
+        authBadge.textContent = Store.getState().auth.adminEmail || 'altamayoz-clinic';
       }
     }
 
     // =========================================================================
-    // 17. BOOTSTRAP
+    // 17. SUBSCRIPTIONS & APPLICATION BOOTSTRAP
     // =========================================================================
-    async function initApp() {
-      NavigationHistory.init();
-      StoreView.bindDelegatedListeners();
-      CartSheetView.bindDelegatedListeners();
-      CheckoutView.bindDelegatedListeners();
-      AdminView.bindDelegatedListeners();
-      TabVisibilitySync.init();
-
-      const hideInitialLoader = () => {
-        const loaderEl = document.getElementById('initial-loader');
-        if (loaderEl && !loaderEl.classList.contains('hidden')) {
-          loaderEl.classList.add('hidden');
-        }
-      };
-
-      Store.subscribe('items', (state) => {
-        if (state.isCatalogLoaded || state.items.length > 0) {
-          hideInitialLoader();
-        }
+    function wireReactiveSubscriptions() {
+      Store.subscribe('items', () => {
+        document.getElementById('initial-loader')?.classList.add('hidden');
         StoreView.render();
-        CartSheetView.updateBottomBar();
-        if (CartSheetView.isSheetOpen()) CartSheetView.renderSheetItems();
-        if (!document.getElementById('view-checkout').classList.contains('hidden')) CheckoutView.refreshPreview();
-        if (!document.getElementById('view-admin').classList.contains('hidden')) {
-          AdminView.updateStatsBar();
-          AdminView.updateClinicsFilterUI();
-          AdminView.renderItemsList();
-        }
+        AdminView.updateStatsBar();
+        updateLastUpdatedUI();
       });
 
       Store.subscribe('cart', (state, payload) => {
         StorageRepo.set(LS_KEYS.CART, state.cart);
         StoreView.syncCartChange(payload.changedItemId, payload.fx);
         CartSheetView.updateBottomBar(payload.fx);
-        if (CartSheetView.isSheetOpen()) CartSheetView.renderSheetItems(payload.changedItemId, payload.fx);
-        if (!document.getElementById('view-checkout').classList.contains('hidden')) CheckoutView.refreshPreview();
-      });
-
-      Store.subscribe('settings', (state) => {
-        CartSheetView.updateBottomBar();
-        applyHeaderLogoUI(state.settings.logoUrl);
-        updateLastUpdatedUI();
-        if (!document.getElementById('view-checkout').classList.contains('hidden')) CheckoutView.refreshPreview();
-        if (!document.getElementById('view-admin').classList.contains('hidden')) {
-          AdminView.updateStatsBar();
-          AdminView.updateClinicsFilterUI();
+        if (CartSheetView.isSheetOpen()) {
+          CartSheetView.renderSheetItems(payload.changedItemId, payload.fx);
+        }
+        if (!document.getElementById('view-checkout').classList.contains('hidden')) {
+          CheckoutView.refreshPreview();
         }
       });
 
-      Store.subscribe('cloud', () => {
+      Store.subscribe('settings', () => {
+        updateHeaderLogoUI();
+        updateAnnouncementBarUI();
         updateLastUpdatedUI();
-        updateCloudIndicatorUI();
-      });
-
-      Store.subscribe('auth', () => {
-        updateCloudIndicatorUI();
+        CartSheetView.updateBottomBar();
+        if (!document.getElementById('view-admin').classList.contains('hidden')) {
+          AdminView.updateLogoPreviewUI();
+          AdminView.updateClinicsFilterUI();
+          AdminView.updateStatsBar();
+        }
       });
 
       Store.subscribe('ui', (state, payload) => {
         if (payload?.type === 'SET_INITIAL_SYNCING') {
           if (!state.isInitialSyncing) {
-            hideInitialLoader();
+            document.getElementById('initial-loader')?.classList.add('hidden');
             StoreView.render();
           }
+          updateLastUpdatedUI();
           return;
         }
-        if (payload?.type === 'TOGGLE_WAREHOUSE' && state.ui.searchQuery.trim() === '' && state.ui.quickFilter === 'all') {
+        if (payload?.type === 'TOGGLE_WAREHOUSE') {
           StoreView.toggleWarehouseCardInPlace(payload.prevOpenWarehouse, payload.nextOpenWarehouse);
           return;
         }
         StoreView.render();
       });
 
-      const savedSettings = StorageRepo.get(LS_KEYS.SETTINGS);
-      if (savedSettings) {
-        Store.dispatch({ type: 'MERGE_SETTINGS', patch: savedSettings });
+      Store.subscribe('cloud', () => {
+        updateCloudIndicatorUI();
+        updateLastUpdatedUI();
+      });
+
+      Store.subscribe('auth', () => {
+        updateCloudIndicatorUI();
+      });
+    }
+
+    async function bootstrapApp() {
+      NavigationHistory.init();
+      StoreView.bindDelegatedListeners();
+      CartSheetView.bindDelegatedListeners();
+      CheckoutView.bindDelegatedListeners();
+      AdminView.bindDelegatedListeners();
+      wireReactiveSubscriptions();
+
+      const cachedSettings = StorageRepo.get(LS_KEYS.SETTINGS);
+      if (cachedSettings) {
+        Store.dispatch({ type: 'MERGE_SETTINGS', patch: cachedSettings });
       }
-      applyHeaderLogoUI(Store.getState().settings.logoUrl);
+      updateHeaderLogoUI();
+      updateAnnouncementBarUI();
 
       const savedCart = StorageRepo.get(LS_KEYS.CART, {});
-      if (savedCart && Object.keys(savedCart).length > 0) {
+      if (savedCart && typeof savedCart === 'object') {
         Store.dispatch({ type: 'SET_CART', cart: savedCart, changedItemId: null });
       }
 
@@ -5098,33 +5636,31 @@
       CartSheetView.updateBottomBar();
       updateLastUpdatedUI();
 
-      // 1. التحميل الفوري من كاش IndexedDB المحلي أولاً لضمان سرعة استجابة لحظية
       const cachedCatalog = await ClinicsLocalDB.getCatalogCache();
-      if (cachedCatalog.items && cachedCatalog.items.length > 0) {
+      if (Array.isArray(cachedCatalog?.items) && cachedCatalog.items.length > 0) {
         Store.dispatch({ type: 'SET_ITEMS', items: cachedCatalog.items, markCatalogLoaded: true });
-        Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-        hideInitialLoader();
         CartActions.clampCartToAvailableStock();
       }
 
-      // 2. فحص ذكي لمرة واحدة عند فتح التطبيق
       try {
-        TabVisibilitySync.markCheckedNow();
         await CloudReadService.smartSync({ forceCatalog: false });
       } catch (err) {
-        const msg = err?.message || 'تعذر الاتصال بسحابة Firebase';
-        CloudReadService.markCloudError(msg);
+        console.warn('Cloud initial smartSync failed:', err?.code || err?.message);
+        const reason = err?.code === 'permission-denied'
+          ? 'تم رفض الوصول من قواعد Firestore (permission-denied)'
+          : (err?.message || 'تعذر الاتصال بالسحابة');
+        CloudReadService.markCloudError(reason);
+
         if (Store.getState().items.length === 0) {
-          showToast(msg, 'error');
+          showToast(reason, 'error');
         }
       } finally {
         Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-        hideInitialLoader();
-        StoreView.render();
+        TabVisibilitySync.init();
       }
     }
 
-    initApp();
+    bootstrapApp();
   </script>
 </body>
 </html>
