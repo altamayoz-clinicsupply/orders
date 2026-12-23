@@ -29,7 +29,11 @@
       --brand-orange: #F97316;
     }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 230px;
+      scroll-padding-bottom: 120px;
+    }
 
     body {
       font-family: 'Cairo', 'Inter', sans-serif;
@@ -43,8 +47,22 @@
       overscroll-behavior-y: contain;
     }
 
-    .font-en { font-family: 'Inter', 'Cairo', sans-serif; }
+    .font-en { font-family: 'Inter', 'Cairo', sans-serif; font-variant-numeric: tabular-nums; }
     .touch-fast { touch-action: manipulation; }
+
+    /* مؤشر تركيز واضح للوحة المفاتيح فقط دون التأثير على اللمس */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid var(--brand-gold);
+      outline-offset: 2px;
+    }
+    .skiper-dock-shell button:focus-visible {
+      outline-color: #FCD34D;
+    }
 
     /* إخفاء شريط التمرير بصرياً مع الإبقاء على السحب الأفقي السلس */
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -525,8 +543,14 @@
       box-shadow: 0 1px 3px rgba(15, 41, 74, 0.04);
       transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
-      scroll-margin-top: 176px;
+      scroll-margin-top: 230px;
       overflow-anchor: none;
+    }
+    #store-announcement-bar,
+    #restore-order-banner,
+    #flat-results-container,
+    #warehouses-accordion-container {
+      scroll-margin-top: 230px;
     }
     .warehouse-card:hover {
       border-color: #93C5FD;
@@ -697,7 +721,7 @@
   <!-- ==================== 1. واجهة العيادات الرئيسية ==================== -->
   <div id="view-store">
     <header id="store-sticky-header" class="skiper-progressive-blur-top sticky top-0 z-30 px-2.5 sm:px-4 pt-2 sm:pt-3 pb-1.5">
-      <div id="floating-header-card" class="floating-glass-shell max-w-4xl mx-auto rounded-3xl px-3.5 sm:px-5 py-3 sm:py-3.5 space-y-2.5 transition-all duration-300">
+      <div id="floating-header-card" class="floating-glass-shell max-w-5xl mx-auto rounded-3xl px-3.5 sm:px-5 py-3 sm:py-3.5 space-y-2.5 transition-all duration-300">
         <!-- الصف العلوي للهيدر: الشعار المفرغ + العنوان + بوابة العيادات الرقمية + أزرار مربعة مدمجة -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -737,13 +761,13 @@
 
           <!-- أزرار الإجراءات المربعة المدمجة على اليسار -->
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="refresh-catalog-btn" data-action="refresh-catalog" title="تحديث القائمة" aria-label="تحديث القائمة" class="skiper-link-underline touch-fast btn-tactile w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 text-[#0F294A] flex items-center justify-center border border-slate-200/90 shadow-2xs shrink-0">
+            <button type="button" id="refresh-catalog-btn" data-action="refresh-catalog" title="تحديث القائمة" aria-label="تحديث القائمة" class="skiper-link-underline touch-fast btn-tactile w-11 h-11 rounded-xl bg-white hover:bg-slate-50 text-[#0F294A] flex items-center justify-center border border-slate-200/90 shadow-2xs shrink-0">
               <svg id="refresh-catalog-icon" class="w-4 h-4 text-[#0F294A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
 
-            <button type="button" id="open-admin-btn" data-action="open-admin" title="إدارة البوابة" aria-label="إدارة البوابة" class="skiper-link-underline touch-fast btn-tactile w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 text-[#0F294A] flex items-center justify-center border border-slate-200/90 shadow-2xs shrink-0">
+            <button type="button" id="open-admin-btn" data-action="open-admin" title="إدارة البوابة" aria-label="إدارة البوابة" class="skiper-link-underline touch-fast btn-tactile w-11 h-11 rounded-xl bg-white hover:bg-slate-50 text-[#0F294A] flex items-center justify-center border border-slate-200/90 shadow-2xs shrink-0">
               <svg class="w-4 h-4 text-[#0F294A]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
@@ -777,30 +801,31 @@
             <!-- المؤشر الانزلاقي المتحرك خلف الفلتر النشط -->
             <span id="filter-sliding-indicator" aria-hidden="true" class="filter-sliding-pill bg-[#0F294A] shadow-xs"></span>
 
-            <button type="button" id="filter-btn-all" data-action="set-filter" data-filter="all" class="touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-bold transition-colors border bg-transparent text-white border-transparent flex items-center whitespace-nowrap">
-              الكل (<span id="count-all-warehouses">0</span>)
+            <button type="button" id="filter-btn-all" data-action="set-filter" data-filter="all" class="touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-bold transition-colors border bg-transparent text-white border-transparent flex items-center gap-1 whitespace-nowrap">
+              <span>الكل</span>
+              <span id="count-all-warehouses" class="bg-white/25 text-white px-1.5 rounded-full text-[10.5px] transition-colors">0</span>
             </button>
 
-            <button type="button" id="filter-btn-flash" data-action="set-filter" data-filter="flash" class="touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-amber-50/90 text-amber-900 border-amber-400/90 hover:bg-amber-100 flex items-center gap-1 whitespace-nowrap">
+            <button type="button" id="filter-btn-flash" data-action="set-filter" data-filter="flash" class="touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-amber-50/90 text-amber-900 border-amber-400/90 hover:bg-amber-100 flex items-center gap-1 whitespace-nowrap">
               <span>⚡ عروض العيادات</span>
               <span id="count-flash-items" class="bg-amber-200/90 text-amber-950 px-1.5 rounded-full text-[10.5px]">0</span>
               <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
             </button>
 
-            <button type="button" id="filter-btn-devices" data-action="set-filter" data-filter="devices" class="hidden touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
+            <button type="button" id="filter-btn-devices" data-action="set-filter" data-filter="devices" class="hidden touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
               <span data-filter-pulse-dot class="w-2 h-2 rounded-full bg-[#DC2626] animate-ping shrink-0"></span>
               <span>🩺 أجهزة ومعدات</span>
               <span id="count-devices-items" class="bg-slate-100 text-slate-700 px-1.5 rounded-full text-[10.5px]">0</span>
               <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
             </button>
 
-            <button type="button" id="filter-btn-solutions" data-action="set-filter" data-filter="solutions" class="hidden touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
+            <button type="button" id="filter-btn-solutions" data-action="set-filter" data-filter="solutions" class="hidden touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
               <span>💉 محاليل وحقن</span>
               <span id="count-solutions-items" class="bg-slate-100 text-slate-700 px-1.5 rounded-full text-[10.5px]">0</span>
               <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
             </button>
 
-            <button type="button" id="filter-btn-consumables" data-action="set-filter" data-filter="consumables" class="hidden touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
+            <button type="button" id="filter-btn-consumables" data-action="set-filter" data-filter="consumables" class="hidden touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap">
               <span>🧤 مستهلكات طبية</span>
               <span id="count-consumables-items" class="bg-slate-100 text-slate-700 px-1.5 rounded-full text-[10.5px]">0</span>
               <span data-filter-close class="hidden mr-0.5 text-[10px] font-black opacity-90">✕</span>
@@ -817,20 +842,20 @@
     </header>
 
     <!-- شريط الإعلانات الأحمر المدمج بأيقونة بوق (ويختفي تماماً بـ 0px إذا تُرك فارغاً) -->
-    <div id="store-announcement-bar" class="hidden max-w-4xl mx-auto px-3 sm:px-4 mt-1.5">
+    <div id="store-announcement-bar" class="hidden max-w-5xl mx-auto px-3 sm:px-4 mt-1.5">
       <div class="bg-gradient-to-l from-[#DC2626] via-[#B91C1C] to-[#991B1B] text-white rounded-2xl overflow-hidden shadow-sm border border-red-700/80 flex items-stretch">
-        <div class="bg-[#7F1D1D] px-2.5 sm:px-3 py-1.5 flex items-center justify-center shrink-0 border-l border-red-400/25">
+        <div class="bg-[#7F1D1D] px-2.5 sm:px-3 py-2 flex items-center justify-center shrink-0 border-l border-red-400/25">
           <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" />
           </svg>
         </div>
-        <div class="px-3 py-1.5 flex items-center flex-1 min-w-0">
-          <p id="store-announcement-text" class="text-[11.5px] sm:text-xs font-extrabold leading-snug text-white"></p>
+        <div class="px-3 py-2 flex items-center flex-1 min-w-0">
+          <p id="store-announcement-text" class="text-[11.5px] sm:text-xs font-extrabold leading-relaxed text-white break-words"></p>
         </div>
       </div>
     </div>
 
-    <div id="restore-order-banner" class="hidden max-w-4xl mx-auto px-3 sm:px-4 mt-2">
+    <div id="restore-order-banner" class="hidden max-w-5xl mx-auto px-3 sm:px-4 mt-2">
       <div class="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-sm">
         <div class="text-[11px] text-amber-900 min-w-0">
           <p class="font-bold truncate">يوجد طلب سابق محفوظ في جهازك</p>
@@ -843,7 +868,7 @@
       </div>
     </div>
 
-    <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-2.5">
+    <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-2.5">
       <div id="initial-loader" class="py-14 text-center space-y-2.5">
         <div class="w-8 h-8 border-[3px] border-[#0F294A] border-t-amber-500 rounded-full animate-spin mx-auto"></div>
         <p class="text-xs font-bold text-slate-600">جاري تحميل قائمة أصناف العيادات...</p>
@@ -855,13 +880,13 @@
 
     <!-- الشريط السفلي الثابت للسلة -->
     <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none px-2.5 sm:px-4 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
-      <div class="skiper-dock-shell pointer-events-auto max-w-4xl mx-auto bg-[#0F294A]/95 backdrop-blur-xl text-white border border-amber-500/30 rounded-3xl shadow-[0_16px_38px_-8px_rgba(15,41,74,0.68)] overflow-hidden transition-all duration-300">
+      <div class="skiper-dock-shell pointer-events-auto max-w-5xl mx-auto bg-[#0F294A]/95 backdrop-blur-xl text-white border border-amber-500/30 rounded-3xl shadow-[0_16px_38px_-8px_rgba(15,41,74,0.68)] overflow-hidden transition-all duration-300">
         <div class="w-full bg-slate-900/80 h-1.5 relative overflow-hidden" role="progressbar" aria-label="مؤشر الحد الأدنى للطلب">
           <div id="bottom-min-order-progress" class="h-full bg-slate-600 transition-all duration-500 ease-out rounded-l-full" style="width: 0%;"></div>
         </div>
 
         <div class="px-3.5 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4">
-          <button type="button" data-action="open-cart-sheet" class="touch-fast group flex-1 min-w-0 text-right flex items-center gap-3 sm:gap-3.5 rounded-2xl active:opacity-90 transition">
+          <button type="button" data-action="open-cart-sheet" class="touch-fast group flex-1 min-w-0 min-h-[48px] text-right flex items-center gap-3 sm:gap-3.5 rounded-2xl active:opacity-90 transition">
             <div id="bottom-cart-icon-wrap" class="skiper-dock-icon relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-slate-900/75 text-slate-200 flex items-center justify-center shrink-0">
               <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 48 48">
                 <circle cx="24" cy="24" r="21.5" fill="none" stroke="#1E3A8A" stroke-width="3"></circle>
@@ -882,7 +907,7 @@
 
               <div class="flex items-center gap-1.5 min-w-0">
                 <span id="bottom-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
-                <p id="bottom-min-order-hint" class="text-[11px] sm:text-xs text-slate-200 font-semibold truncate">الحد الأدنى للطلب: 30.000 د.أ</p>
+                <p id="bottom-min-order-hint" class="text-[11px] sm:text-xs text-slate-200 font-semibold leading-snug whitespace-normal">الحد الأدنى للطلب: 30.000 د.أ</p>
               </div>
             </div>
           </button>
@@ -909,11 +934,11 @@
       <div class="px-4 pb-3 pt-1 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/90">
         <div>
           <h3 class="text-sm font-black text-[#0F294A]">مراجعة السلة السريعة</h3>
-          <p class="text-[11px] text-slate-500 font-semibold" id="sheet-summary-sub">0 أصناف مختارة</p>
+          <p class="text-[11px] text-slate-600 font-semibold" id="sheet-summary-sub">0 أصناف مختارة</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" id="clear-cart-trigger-btn" data-action="prompt-clear-cart" class="touch-fast btn-tactile px-2.5 py-1 rounded-xl text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70">إفراغ السلة</button>
-          <button type="button" data-action="close-cart-sheet" aria-label="إغلاق السلة" class="touch-fast btn-tactile w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center">✕</button>
+          <button type="button" id="clear-cart-trigger-btn" data-action="prompt-clear-cart" class="touch-fast btn-tactile px-2 py-1 rounded-lg text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80">حذف السلة</button>
+          <button type="button" data-action="close-cart-sheet" aria-label="إغلاق السلة" class="touch-fast btn-tactile w-9 h-9 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center">✕</button>
         </div>
       </div>
 
@@ -940,14 +965,14 @@
 
       <div class="p-3 border-t border-slate-200 bg-white flex items-center justify-between gap-3">
         <div>
-          <span class="text-[11px] text-slate-500 font-semibold block" id="sheet-total-label">الإجمالي النهائي</span>
+          <span class="text-[11px] text-slate-600 font-semibold block" id="sheet-total-label">الإجمالي النهائي</span>
           <div class="flex items-baseline gap-1">
             <span class="text-base font-black text-[#0F294A] font-en" id="sheet-total-amount">0.000</span>
             <span class="text-xs font-bold text-amber-700">د.أ</span>
           </div>
         </div>
         <button type="button" id="sheet-checkout-btn" data-action="go-checkout" class="skiper-link-arrow touch-fast btn-tactile px-5 py-2.5 rounded-2xl bg-[#0F294A] hover:bg-[#1E3A8A] text-white font-extrabold text-xs shadow inline-flex items-center justify-center gap-1.5">
-          <span>الاستمرار بالطلب</span>
+          <span>متابعة الطلب</span>
           <svg class="w-3.5 h-3.5 rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
           </svg>
@@ -1101,7 +1126,7 @@
   </div>
 
   <!-- ==================== 5. لوحة الإدارة ==================== -->
-  <div id="view-admin" class="hidden max-w-4xl mx-auto px-3.5 pt-3.5 pb-16 space-y-3.5">
+  <div id="view-admin" class="hidden max-w-5xl mx-auto px-3.5 pt-3.5 pb-16 space-y-3.5">
     <div class="bg-[#0F172A] text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 shadow">
       <div>
         <div class="flex flex-wrap items-center gap-2">
@@ -3968,7 +3993,7 @@
           `;
 
         return `
-          <div data-item-card="${escapeHtml(cleanCode)}" data-show-wh="${showWarehouseBadge ? '1' : '0'}"${staggerStyle} class="${staggerClass}item-card-shell relative overflow-hidden rounded-xl border transition-colors duration-150 p-2.5 ${isOutOfStock ? 'bg-slate-50/90 border-slate-200 opacity-75' : isSelected ? 'border-amber-400 border-r-4 border-r-[#D97706] bg-[#FFFDF7]' : 'bg-white border-slate-200 hover:border-[#0F294A]/40'}">
+          <div data-item-card="${escapeHtml(cleanCode)}" data-show-wh="${showWarehouseBadge ? '1' : '0'}"${staggerStyle} class="${staggerClass}item-card-shell relative overflow-hidden rounded-xl border transition-colors duration-150 p-3 ${isOutOfStock ? 'bg-slate-50/90 border-slate-200 opacity-75' : isSelected ? 'border-amber-400 border-r-4 border-r-[#D97706] bg-[#FFFDF7]' : 'bg-white border-slate-200 hover:border-[#0F294A]/40'}">
             <div class="brand-swoosh-watermark">${BRAND_SWOOSH_SVG}</div>
             <div class="relative z-10 flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
@@ -3978,7 +4003,7 @@
                   ${stockBadgeHTML}
                   ${showWarehouseBadge ? `<span class="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 text-[#0F294A] border border-blue-200 leading-normal break-words max-w-full">${escapeHtml(item.warehouse)}</span>` : ''}
                 </div>
-                <h3 class="font-en text-[12px] sm:text-[12.5px] font-bold text-slate-900 leading-snug break-words" dir="ltr" style="text-align:right">${escapeHtml(item.name)}</h3>
+                <h3 class="font-en text-[12px] sm:text-[12.5px] font-bold text-slate-900 leading-snug break-words" dir="ltr" style="text-align:left">${escapeHtml(item.name)}</h3>
               </div>
             </div>
 
@@ -4006,13 +4031,13 @@
                 ${isOutOfStock && qty === 0 ? `
                   <span class="inline-block px-3 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed">غير متوفر</span>
                 ` : qty === 0 ? `
-                  <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" class="touch-fast btn-tactile h-10 px-4 sm:px-5 rounded-2xl bg-[#0F294A] hover:bg-[#1E3A8A] text-white text-xs sm:text-[13px] font-extrabold shadow-xs">+ إضافة</button>
+                  <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" class="touch-fast btn-tactile h-11 px-4 sm:px-5 rounded-2xl bg-[#0F294A] hover:bg-[#1E3A8A] text-white text-xs sm:text-[13px] font-extrabold shadow-xs">+ إضافة</button>
                 ` : `
                   <div data-qty-stepper class="flex flex-col items-end">
                     <div class="flex items-center gap-1.5 bg-amber-50/90 border border-amber-400 rounded-2xl p-1">
-                      <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" ${reachedMax ? 'data-at-max="1"' : ''} title="${reachedMax ? reachedMaxLabel : 'زيادة الكمية'}" class="touch-fast btn-tactile w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shrink-0 ${reachedMax ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-[#D97706] hover:bg-amber-700 text-white shadow-xs'}">+</button>
-                      <input type="number" inputmode="numeric" min="0" value="${qty}" data-action="set-qty" data-item-id="${escapeHtml(cleanCode)}" data-qty-display="${escapeHtml(cleanCode)}" class="w-10 px-0.5 text-center font-black text-xs sm:text-[13px] text-[#0F294A] bg-white border border-amber-300 rounded-lg h-8 outline-none font-en" />
-                      <button type="button" data-action="dec" data-item-id="${escapeHtml(cleanCode)}" title="${isLastUnit ? 'حذف الصنف من السلة' : 'إنقاص الكمية'}" aria-label="${isLastUnit ? 'حذف الصنف' : 'إنقاص الكمية'}" class="touch-fast btn-tactile w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shrink-0 transition-colors ${isLastUnit ? 'bg-rose-50 hover:bg-rose-100 text-[#DC2626] border border-rose-300 shadow-2xs' : 'bg-white text-[#DC2626] border border-slate-200 shadow-2xs'}">${isLastUnit ? TRASH_ICON_SVG : '-'}</button>
+                      <button type="button" data-action="inc" data-item-id="${escapeHtml(cleanCode)}" ${reachedMax ? 'data-at-max="1"' : ''} title="${reachedMax ? reachedMaxLabel : 'زيادة الكمية'}" class="touch-fast btn-tactile w-11 h-11 rounded-xl font-black text-base flex items-center justify-center shrink-0 ${reachedMax ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-[#D97706] hover:bg-amber-700 text-white shadow-xs'}">+</button>
+                      <input type="number" inputmode="numeric" min="0" value="${qty}" data-action="set-qty" data-item-id="${escapeHtml(cleanCode)}" data-qty-display="${escapeHtml(cleanCode)}" class="w-10 px-0.5 text-center font-black text-xs sm:text-[13px] text-[#0F294A] bg-white border border-amber-300 rounded-lg h-10 outline-none font-en" />
+                      <button type="button" data-action="dec" data-item-id="${escapeHtml(cleanCode)}" title="${isLastUnit ? 'حذف الصنف من السلة' : 'إنقاص الكمية'}" aria-label="${isLastUnit ? 'حذف الصنف' : 'إنقاص الكمية'}" class="touch-fast btn-tactile w-11 h-11 rounded-xl font-black text-base flex items-center justify-center shrink-0 transition-colors ${isLastUnit ? 'bg-rose-50 hover:bg-rose-100 text-[#DC2626] border border-rose-300 shadow-2xs' : 'bg-white text-[#DC2626] border border-slate-200 shadow-2xs'}">${isLastUnit ? TRASH_ICON_SVG : '-'}</button>
                     </div>
                     ${reachedMax ? `<span class="text-[9.5px] font-bold text-amber-800 mt-0.5 leading-tight">${reachedMaxLabel}</span>` : ''}
                   </div>
@@ -4277,25 +4302,31 @@
         };
 
         const btnAll = document.getElementById('filter-btn-all');
+        const countAll = document.getElementById('count-all-warehouses');
         if (btnAll) {
           btnAll.className = filter === 'all'
-            ? 'touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-bold transition-colors border bg-transparent text-white border-transparent flex items-center whitespace-nowrap'
-            : 'touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-slate-100/85 text-[#0F294A] border-[#0F294A]/25 hover:bg-slate-200/70 flex items-center whitespace-nowrap';
+            ? 'touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-bold transition-colors border bg-transparent text-white border-transparent flex items-center gap-1 whitespace-nowrap'
+            : 'touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-slate-100/85 text-[#0F294A] border-[#0F294A]/25 hover:bg-slate-200/70 flex items-center gap-1 whitespace-nowrap';
+        }
+        if (countAll) {
+          countAll.className = filter === 'all'
+            ? 'bg-white/25 text-white px-1.5 rounded-full text-[10.5px] transition-colors'
+            : 'bg-slate-200/90 text-[#0F294A] px-1.5 rounded-full text-[10.5px] transition-colors';
         }
 
         setPillState(
           'filter-btn-flash',
           'count-flash-items',
           filter === 'flash',
-          'touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-amber-50/90 text-amber-900 border-amber-400/80 hover:bg-amber-100/80 flex items-center gap-1 whitespace-nowrap',
-          'touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-transparent text-white border-transparent flex items-center gap-1 whitespace-nowrap',
+          'touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-amber-50/90 text-amber-900 border-amber-400/80 hover:bg-amber-100/80 flex items-center gap-1 whitespace-nowrap',
+          'touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-transparent text-white border-transparent flex items-center gap-1 whitespace-nowrap',
           'bg-white/25 text-white px-1.5 rounded-full text-[10.5px] transition-colors',
           'bg-amber-200/90 text-amber-950 px-1.5 rounded-full text-[10.5px] transition-colors',
           true
         );
 
-        const standardInactive = 'touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-[#0F294A] border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap';
-        const standardActive = 'touch-fast btn-tactile relative z-10 shrink-0 h-8 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-transparent text-white border-transparent flex items-center gap-1 whitespace-nowrap';
+        const standardInactive = 'touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-white text-[#0F294A] border-slate-200 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap';
+        const standardActive = 'touch-fast btn-tactile relative z-10 shrink-0 h-9 px-3.5 rounded-full text-xs font-extrabold transition-colors border bg-transparent text-white border-transparent flex items-center gap-1 whitespace-nowrap';
         const standardActiveBadge = 'bg-white/20 text-white px-1.5 rounded-full text-[10.5px] transition-colors';
         const standardInactiveBadge = 'bg-slate-100 text-slate-700 px-1.5 rounded-full text-[10.5px] transition-colors';
 
@@ -4489,78 +4520,322 @@
               MicroFX.triggerMorphControl(cleanCode, 'enter');
               MicroFX.triggerCardFlash(cleanCode);
               MicroFX.triggerCartBump();
-              MicroFX.triggerHaptic(22);
+              MicroFX.triggerHaptic(20);
             } else if (fx.isRemoved) {
               MicroFX.triggerMorphControl(cleanCode, 'return');
               MicroFX.triggerHaptic(12);
             } else if (fx.qtyChanged) {
-              MicroFX.triggerCardFlash(cleanCode);
               MicroFX.triggerQtyPop(cleanCode);
               MicroFX.triggerCartBump();
-              MicroFX.triggerHaptic(14);
             }
           }
         }
       }
 
-      function bindStoreEvents() {
-        const viewStore = document.getElementById('view-store');
-        const filterTrack = document.getElementById('filter-scroll-track');
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 21.5;
+      let prevIsMinOrderMet = false;
 
-        if (filterTrack) {
-          filterTrack.addEventListener('scroll', updateFilterScrollFades, { passive: true });
-          window.addEventListener('resize', () => {
+      function updateBottomBar(summary) {
+        const crossedToMet = !prevIsMinOrderMet && summary.isMinOrderMet;
+        prevIsMinOrderMet = summary.isMinOrderMet;
+
+        const pct = summary.minOrder > 0 ? Math.min(100, (summary.totalAmount / summary.minOrder) * 100) : 100;
+        const barColor = Domain.getProgressGradientColor(pct);
+        const remaining = Domain.round3(Math.max(0, summary.minOrder - summary.totalAmount));
+
+        const totalEl = document.getElementById('bottom-total-amount');
+        const taxNoteEl = document.getElementById('bottom-tax-note');
+        const statusDotEl = document.getElementById('bottom-status-dot');
+        const dockShellEl = document.querySelector('.skiper-dock-shell');
+        MicroFX.animateNumberTicker(totalEl, summary.totalAmount, 3);
+        if (taxNoteEl) taxNoteEl.classList.toggle('hidden', summary.totalTaxAmount <= 0);
+        if (dockShellEl) dockShellEl.classList.toggle('skiper-dock-ready', summary.isMinOrderMet);
+
+        const iconWrap = document.getElementById('bottom-cart-icon-wrap');
+        const ringEl = document.getElementById('bottom-cart-ring-progress');
+        const badgeEl = document.getElementById('bottom-cart-badge');
+
+        if (ringEl) {
+          const ringOffset = RING_CIRCUMFERENCE - (pct / 100) * RING_CIRCUMFERENCE;
+          ringEl.style.strokeDasharray = `${RING_CIRCUMFERENCE.toFixed(2)}`;
+          ringEl.style.strokeDashoffset = `${ringOffset.toFixed(2)}`;
+          ringEl.style.stroke = summary.count === 0 ? '#1E3A8A' : barColor;
+        }
+
+        if (badgeEl) {
+          badgeEl.classList.toggle('hidden', summary.count === 0);
+          badgeEl.textContent = summary.count;
+        }
+
+        if (iconWrap) {
+          iconWrap.className = summary.isMinOrderMet
+            ? 'skiper-dock-icon relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-emerald-600/95 text-white flex items-center justify-center shrink-0 shadow-md transition-colors duration-300'
+            : summary.count > 0
+              ? 'skiper-dock-icon relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#D97706] text-white flex items-center justify-center shrink-0 shadow-md transition-colors duration-300'
+              : 'skiper-dock-icon relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-slate-900/75 text-slate-200 flex items-center justify-center shrink-0 transition-colors duration-300';
+        }
+
+        const progressEl = document.getElementById('bottom-min-order-progress');
+        progressEl.style.width = `${pct}%`;
+        progressEl.style.backgroundColor = summary.isMinOrderMet ? '#10B981' : barColor;
+
+        const hintEl = document.getElementById('bottom-min-order-hint');
+        const btnEl = document.getElementById('proceed-checkout-btn');
+        const btnLabelEl = document.getElementById('proceed-checkout-label');
+        const btnArrowEl = document.getElementById('proceed-checkout-arrow');
+
+        if (summary.count === 0) {
+          hintEl.textContent = `الحد الأدنى للطلب: ${Domain.formatJOD(summary.minOrder)} د.أ`;
+          hintEl.className = 'text-[11px] sm:text-xs text-slate-300 font-semibold leading-snug whitespace-normal';
+          if (statusDotEl) statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
+          btnEl.className = 'skiper-link-arrow touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-4 sm:px-6 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-900/80 text-slate-300 border border-slate-700 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap';
+          if (btnLabelEl) btnLabelEl.textContent = 'متابعة الطلب';
+          if (btnArrowEl) btnArrowEl.classList.add('hidden');
+        } else if (!summary.isMinOrderMet) {
+          hintEl.textContent = `متبقي ${Domain.formatJOD(remaining)} د.أ للحد الأدنى`;
+          hintEl.className = 'text-[11px] sm:text-xs text-amber-300 font-extrabold leading-snug whitespace-normal';
+          if (statusDotEl) statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+          btnEl.className = 'skiper-link-arrow touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-4 sm:px-6 rounded-2xl font-extrabold text-xs sm:text-sm bg-amber-500/20 text-amber-200 border border-amber-400/50 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap';
+          if (btnLabelEl) btnLabelEl.textContent = 'عرض السلة';
+          if (btnArrowEl) btnArrowEl.classList.add('hidden');
+        } else {
+          hintEl.textContent = 'جاهز للإرسال عبر واتساب';
+          hintEl.className = 'text-[11px] sm:text-xs text-emerald-300 font-extrabold leading-snug whitespace-normal';
+          if (statusDotEl) statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping shrink-0';
+          btnEl.className = 'skiper-link-arrow skiper-ready-glow touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-5 sm:px-7 rounded-2xl font-extrabold text-xs sm:text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-300 shadow-lg shadow-emerald-500/35 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap';
+          if (btnLabelEl) btnLabelEl.textContent = 'إتمام الطلب';
+          if (btnArrowEl) btnArrowEl.classList.remove('hidden');
+        }
+
+        if (crossedToMet) {
+          MicroFX.triggerThresholdCelebration();
+          MicroFX.triggerHaptic(35);
+          showToast('رائع! اكتمل الحد الأدنى للطلب — جاهز للإرسال عبر واتساب', 'success');
+        }
+      }
+
+      function renderSheetProgress(summary) {
+        const card = document.getElementById('sheet-progress-card');
+        const label = document.getElementById('sheet-progress-label');
+        const pctBadge = document.getElementById('sheet-progress-pct');
+        const bar = document.getElementById('sheet-progress-bar');
+        if (!card || !label || !pctBadge || !bar) return;
+
+        const pct = summary.minOrder > 0 ? Math.min(100, Math.round((summary.totalAmount / summary.minOrder) * 100)) : 100;
+        const barColor = Domain.getProgressGradientColor(pct);
+        const remaining = Domain.round3(Math.max(0, summary.minOrder - summary.totalAmount));
+
+        bar.style.width = `${pct}%`;
+        bar.style.backgroundColor = summary.isMinOrderMet ? '#10B981' : barColor;
+        pctBadge.textContent = `${pct}%`;
+
+        if (summary.count === 0) {
+          card.className = 'mx-3.5 mt-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5 transition-colors duration-300';
+          label.textContent = `الحد الأدنى للطلب: ${Domain.formatJOD(summary.minOrder)} د.أ`;
+          label.className = 'font-extrabold text-[#0F294A] truncate';
+          pctBadge.className = 'font-black font-en text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 shrink-0';
+        } else if (!summary.isMinOrderMet) {
+          card.className = 'mx-3.5 mt-2.5 p-2.5 rounded-2xl bg-amber-50/80 border border-amber-300/90 space-y-1.5 transition-colors duration-300';
+          label.textContent = `متبقي ${Domain.formatJOD(remaining)} د.أ للوصول للحد الأدنى`;
+          label.className = 'font-extrabold text-amber-900 truncate';
+          pctBadge.className = 'font-black font-en text-[11px] px-2 py-0.5 rounded-full bg-amber-200/90 text-amber-950 shrink-0';
+        } else {
+          card.className = 'mx-3.5 mt-2.5 p-2.5 rounded-2xl bg-emerald-50/90 border border-emerald-300 space-y-1.5 transition-colors duration-300';
+          label.textContent = 'اكتمل الحد الأدنى للطلب — جاهز للإرسال!';
+          label.className = 'font-extrabold text-emerald-900 truncate';
+          pctBadge.className = 'font-black font-en text-[11px] px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-950 shrink-0';
+        }
+      }
+
+      function renderCartBottomSheet(summary) {
+        document.getElementById('sheet-summary-sub').textContent = `${summary.count} أصناف مختارة`;
+        MicroFX.animateNumberTicker(document.getElementById('sheet-total-amount'), summary.totalAmount, 3);
+        document.getElementById('sheet-total-label').textContent = summary.totalTaxAmount > 0 ? 'الإجمالي النهائي (شامل الضريبة)' : 'الإجمالي النهائي';
+        renderSheetProgress(summary);
+
+        const listEl = document.getElementById('sheet-items-list');
+        if (summary.lines.length === 0) {
+          document.getElementById('clear-cart-confirm-bar').classList.add('hidden');
+          document.getElementById('clear-cart-trigger-btn').classList.add('hidden');
+          listEl.innerHTML = `<div class="py-10 text-center text-xs font-bold text-gray-400">السلة فارغة حالياً</div>`;
+          return;
+        }
+        document.getElementById('clear-cart-trigger-btn').classList.remove('hidden');
+
+        listEl.innerHTML = summary.lines.map((line, idx) => {
+          const reachedMax = line.effectiveMax !== null && line.qty >= line.effectiveMax;
+          const isLastUnit = line.qty === 1;
+          const animDelay = idx < 10 ? ` style="animation-delay:${idx * 24}ms"` : '';
+          return `
+            <div data-sheet-item-row="${escapeHtml(line.id)}"${animDelay} class="sheet-row-enter bg-slate-50/90 border border-slate-200/90 rounded-2xl p-2.5 flex items-center justify-between gap-2 transition-colors">
+              <div class="min-w-0 flex-1">
+                <p class="font-en text-[11.5px] font-bold text-slate-900 truncate" dir="ltr" style="text-align:left">${escapeHtml(line.name)}</p>
+                <p class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(line.warehouse)} • #${escapeHtml(line.code)} • ض ${line.taxRate}%</p>
+                <p class="text-[11px] font-extrabold text-[#0F294A] mt-0.5 font-en">${Domain.formatJOD(line.lineTotal)} <span class="text-[9.5px] font-bold">د.أ</span></p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="inc" data-item-id="${escapeHtml(line.id)}" ${reachedMax ? 'data-at-max="1"' : ''} class="touch-fast btn-tactile w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center ${reachedMax ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-[#D97706] hover:bg-amber-700 text-white shadow-2xs'}">+</button>
+                <span data-qty-display="${escapeHtml(line.id)}" class="w-7 text-center font-black text-xs text-[#0F294A] font-en">${line.qty}</span>
+                <button type="button" data-action="dec" data-item-id="${escapeHtml(line.id)}" title="${isLastUnit ? 'حذف الصنف' : 'إنقاص الكمية'}" aria-label="${isLastUnit ? 'حذف الصنف' : 'إنقاص الكمية'}" class="touch-fast btn-tactile w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center ${isLastUnit ? 'bg-rose-50 hover:bg-rose-100 text-[#DC2626] border border-rose-300' : 'bg-white border border-slate-300 text-[#DC2626]'}">${isLastUnit ? TRASH_ICON_SVG : '-'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      let isSheetClosing = false;
+
+      function openCartSheet() {
+        const sheet = document.getElementById('cart-bottom-sheet');
+        const panel = document.getElementById('cart-sheet-panel');
+        if (!sheet || !panel) return;
+        isSheetClosing = false;
+        sheet.classList.remove('hidden', 'sheet-backdrop-closing');
+        panel.classList.remove('sheet-panel-closing');
+        panel.style.transform = '';
+        void panel.offsetWidth;
+        sheet.classList.add('sheet-backdrop-enter');
+        panel.classList.add('sheet-panel-enter');
+        document.getElementById('clear-cart-confirm-bar').classList.add('hidden');
+        renderCartBottomSheet(Selectors.selectCartSummary(Store.getState()));
+      }
+
+      function closeCartSheet() {
+        const sheet = document.getElementById('cart-bottom-sheet');
+        const panel = document.getElementById('cart-sheet-panel');
+        if (!sheet || sheet.classList.contains('hidden') || isSheetClosing) return;
+        isSheetClosing = true;
+        document.getElementById('clear-cart-confirm-bar').classList.add('hidden');
+        sheet.classList.remove('sheet-backdrop-enter');
+        panel.classList.remove('sheet-panel-enter');
+        sheet.classList.add('sheet-backdrop-closing');
+        panel.classList.add('sheet-panel-closing');
+        setTimeout(() => {
+          sheet.classList.add('hidden');
+          sheet.classList.remove('sheet-backdrop-closing');
+          panel.classList.remove('sheet-panel-closing');
+          panel.style.transform = '';
+          isSheetClosing = false;
+        }, 230);
+      }
+
+      function bindSheetSwipeToClose() {
+        const dragZone = document.getElementById('cart-sheet-drag-zone');
+        const panel = document.getElementById('cart-sheet-panel');
+        if (!dragZone || !panel) return;
+
+        let startY = 0;
+        let currentDeltaY = 0;
+        let isDragging = false;
+
+        dragZone.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          isDragging = true;
+          startY = e.touches[0].clientY;
+          currentDeltaY = 0;
+          panel.style.transition = 'none';
+        }, { passive: true });
+
+        dragZone.addEventListener('touchmove', (e) => {
+          if (!isDragging || e.touches.length !== 1) return;
+          const delta = e.touches[0].clientY - startY;
+          if (delta > 0) {
+            currentDeltaY = delta;
+            panel.style.transform = `translateY(${delta}px)`;
+          }
+        }, { passive: true });
+
+        const finishDrag = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          panel.style.transition = '';
+          if (currentDeltaY > 90) {
+            closeCartSheet();
+          } else {
+            panel.style.transform = '';
+          }
+        };
+
+        dragZone.addEventListener('touchend', finishDrag);
+        dragZone.addEventListener('touchcancel', finishDrag);
+      }
+
+      function bindEvents() {
+        const track = document.getElementById('filter-scroll-track');
+        if (track) {
+          track.addEventListener('scroll', () => {
             updateFilterScrollFades();
-            positionFilterSlider(Store.getState().ui.quickFilter);
           }, { passive: true });
         }
 
-        const headerCard = document.getElementById('floating-header-card');
-        if (headerCard) {
+        window.addEventListener('resize', () => {
+          updateFilterScrollFades();
+          positionFilterSlider();
+        });
+
+        bindSheetSwipeToClose();
+
+        const floatingCard = document.getElementById('floating-header-card');
+        if (floatingCard) {
+          let scrollTicking = false;
           window.addEventListener('scroll', () => {
-            headerCard.classList.toggle('is-scrolled', window.scrollY > 14);
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(() => {
+              floatingCard.classList.toggle('is-scrolled', window.scrollY > 14);
+              scrollTicking = false;
+            });
           }, { passive: true });
         }
 
-        // تتبع حركة المؤشر لإضاءة الحدود التفاعلية (Spotlight Glow) على أجهزة سطح المكتب
-        if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
-          viewStore.addEventListener('pointermove', (e) => {
+        // تأثير إضاءة الحدود الناعم (Spotlight Border) عند حركة المؤشر فوق البطاقات
+        const storeMain = document.querySelector('#view-store main');
+        if (storeMain) {
+          let spotRaf = null;
+          let lastSpotEl = null;
+          storeMain.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
             const card = e.target.closest('.warehouse-card, .item-card-shell');
-            if (!card) return;
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-            card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+            if (!card || spotRaf) return;
+            spotRaf = requestAnimationFrame(() => {
+              const rect = card.getBoundingClientRect();
+              card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+              card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+              if (lastSpotEl && lastSpotEl !== card) {
+                lastSpotEl.style.setProperty('--spot-opacity', '0');
+              }
+              lastSpotEl = card;
+              spotRaf = null;
+            });
           }, { passive: true });
+          storeMain.addEventListener('pointerleave', () => {
+            if (lastSpotEl) {
+              lastSpotEl.style.setProperty('--spot-opacity', '0');
+              lastSpotEl = null;
+            }
+          });
         }
 
         const debouncedSearch = debounce((val) => {
           Store.dispatch({ type: 'SET_SEARCH', searchQuery: val });
-        }, 160);
+        }, 120);
 
-        viewStore.addEventListener('input', (e) => {
-          if (e.target.dataset.action === 'search-input') {
-            const val = e.target.value;
-            document.getElementById('clear-search-btn').classList.toggle('hidden', val.trim() === '');
-            document.getElementById('search-caret-overlay')?.classList.toggle('hidden', val.length > 0);
-            debouncedSearch(val);
-          }
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          const val = e.target.value;
+          const hasText = val.trim() !== '';
+          document.getElementById('clear-search-btn').classList.toggle('hidden', !hasText);
+          document.getElementById('search-caret-overlay')?.classList.toggle('hidden', hasText);
+          debouncedSearch(val);
         });
 
-        viewStore.addEventListener('change', (e) => {
-          if (e.target.dataset.action === 'set-qty') {
-            CartActions.updateItemQuantity(e.target.dataset.itemId, e.target.value, false);
-          }
+        document.getElementById('cart-bottom-sheet').addEventListener('click', (e) => {
+          if (e.target.id === 'cart-bottom-sheet') closeCartSheet();
         });
 
-        viewStore.addEventListener('click', (e) => {
-          const trigger = e.target.closest('[data-action]');
-          if (!trigger) return;
-          const action = trigger.dataset.action;
-
-          if (action === 'inc' || action === 'dec' || action === 'set-filter' || action === 'refresh-catalog' || action === 'open-admin' || action === 'open-cart-summary' || action === 'restore-order') {
-            MicroFX.pulseTactileButton(trigger);
-            MicroFX.spawnTouchRipple(trigger, e.clientX, e.clientY);
-          }
+        document.getElementById('view-store').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
 
           if (action === 'clear-search') {
             document.getElementById('search-input').value = '';
@@ -4568,10 +4843,9 @@
             document.getElementById('search-caret-overlay')?.classList.remove('hidden');
             Store.dispatch({ type: 'SET_SEARCH', searchQuery: '' });
           } else if (action === 'set-filter') {
-            const targetFilter = trigger.dataset.filter;
+            const targetFilter = btn.dataset.filter;
             const currentFilter = Store.getState().ui.quickFilter;
-            const nextFilter = (targetFilter !== 'all' && currentFilter === targetFilter) ? 'all' : targetFilter;
-            MicroFX.triggerHaptic(10);
+            const nextFilter = (targetFilter !== 'all' && targetFilter === currentFilter) ? 'all' : targetFilter;
             Store.dispatch({ type: 'SET_QUICK_FILTER', quickFilter: nextFilter });
           } else if (action === 'reset-filters') {
             document.getElementById('search-input').value = '';
@@ -4580,429 +4854,113 @@
             Store.dispatch({ type: 'SET_SEARCH', searchQuery: '' });
             Store.dispatch({ type: 'SET_QUICK_FILTER', quickFilter: 'all' });
           } else if (action === 'toggle-warehouse') {
-            Store.dispatch({ type: 'TOGGLE_WAREHOUSE', warehouse: trigger.dataset.warehouse });
+            Store.dispatch({ type: 'TOGGLE_WAREHOUSE', warehouse: btn.dataset.warehouse });
           } else if (action === 'load-more-wh') {
-            const offset = parseInt(trigger.dataset.offset, 10) || 0;
-            appendMoreWarehouseItems(trigger.dataset.warehouse, offset, trigger.parentElement);
+            appendMoreWarehouseItems(btn.dataset.warehouse, parseInt(btn.dataset.offset, 10) || 0, btn.closest('[data-wh-sentinel]'));
           } else if (action === 'load-more-flat') {
-            const offset = parseInt(trigger.dataset.offset, 10) || 0;
-            appendMoreFlatItems(offset, trigger.parentElement);
+            appendMoreFlatItems(parseInt(btn.dataset.offset, 10) || 0, btn.closest('[data-flat-sentinel]'));
           } else if (action === 'inc') {
-            CartActions.updateItemQuantity(trigger.dataset.itemId, 1, true);
-          } else if (action === 'dec') {
-            CartActions.updateItemQuantity(trigger.dataset.itemId, -1, true);
-          } else if (action === 'open-cart-sheet') {
-            CartSheetView.open();
-          } else if (action === 'open-cart-summary') {
-            const summary = Selectors.selectCartSummary(Store.getState());
-            if (summary.count === 0) return showToast('أضف أصنافاً إلى السلة أولاً', 'error');
-            if (!summary.isMinOrderMet) return showToast(`لم تصل للحد الأدنى المطلوب (${Domain.formatJOD(summary.minOrder)} د.أ)`, 'error');
-            CheckoutView.open();
-          } else if (action === 'restore-order') {
-            restoreLastOrderToCart();
-          } else if (action === 'dismiss-restore') {
-            document.getElementById('restore-order-banner').classList.add('hidden');
-          } else if (action === 'refresh-catalog') {
-            AppController.refreshCatalogFromCloud();
-          } else if (action === 'open-admin') {
-            AdminView.openModal();
-          }
-        });
-      }
-
-      return { render, patchItemCard, toggleWarehouseCardInPlace, positionFilterSlider, updateFilterScrollFades, bindStoreEvents };
-    })();
-
-    // =========================================================================
-    // 12. BOTTOM BAR & CART SHEET CONTROLLER (With Drag-to-Dismiss & Swipe-to-Delete)
-    // =========================================================================
-    const CartSheetView = (() => {
-      const RING_CIRCUMFERENCE = 2 * Math.PI * 21.5;
-      let prevTotalAmount = 0;
-      let prevIsMinOrderMet = false;
-      let isClosing = false;
-
-      function updateBottomBar(state) {
-        const summary = Selectors.selectCartSummary(state);
-        const totalEl = document.getElementById('bottom-total-amount');
-        const taxNoteEl = document.getElementById('bottom-tax-note');
-        const badgeEl = document.getElementById('bottom-cart-badge');
-        const hintEl = document.getElementById('bottom-min-order-hint');
-        const statusDotEl = document.getElementById('bottom-status-dot');
-        const barEl = document.getElementById('bottom-min-order-progress');
-        const ringEl = document.getElementById('bottom-cart-ring-progress');
-        const iconWrap = document.getElementById('bottom-cart-icon-wrap');
-        const dockShell = iconWrap?.closest('.skiper-dock-shell');
-        const btn = document.getElementById('proceed-checkout-btn');
-        const btnLabel = document.getElementById('proceed-checkout-label');
-        const btnArrow = document.getElementById('proceed-checkout-arrow');
-
-        const isCartEmpty = summary.count === 0;
-        const pct = summary.minOrder > 0 ? Math.min(100, (summary.totalAmount / summary.minOrder) * 100) : 100;
-        const progressColor = Domain.getProgressGradientColor(pct);
-        const remaining = Domain.round3(Math.max(0, summary.minOrder - summary.totalAmount));
-        const justUnlockedMinOrder = !prevIsMinOrderMet && summary.isMinOrderMet;
-
-        if (totalEl) {
-          MicroFX.animateNumberTicker(totalEl, summary.totalAmount, 3);
-        }
-        if (taxNoteEl) taxNoteEl.classList.toggle('hidden', isCartEmpty);
-
-        if (badgeEl) {
-          badgeEl.classList.toggle('hidden', isCartEmpty);
-          badgeEl.textContent = summary.count;
-        }
-
-        if (barEl) {
-          barEl.style.width = `${isCartEmpty ? 0 : Math.min(100, pct).toFixed(1)}%`;
-          barEl.style.backgroundColor = progressColor;
-        }
-        if (ringEl) {
-          ringEl.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - (isCartEmpty ? 0 : pct / 100))).toFixed(2);
-          ringEl.style.stroke = isCartEmpty ? '#1E3A8A' : progressColor;
-        }
-
-        if (dockShell) {
-          dockShell.classList.toggle('skiper-dock-ready', summary.isMinOrderMet);
-        }
-
-        if (summary.isMinOrderMet) {
-          hintEl.textContent = `✓ اكتمل الحد الأدنى • ${summary.count} صنف`;
-          hintEl.className = 'text-[11px] sm:text-xs font-extrabold text-emerald-300 truncate';
-          if (statusDotEl) statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
-          if (iconWrap) iconWrap.className = 'skiper-dock-icon relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 transition-colors';
-          btn.className = 'skiper-link-arrow skiper-ready-glow touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-4 sm:px-6 rounded-2xl font-extrabold text-xs sm:text-sm bg-emerald-500 hover:bg-emerald-400 text-[#0F172A] shadow-lg shadow-emerald-950/35 flex items-center justify-center gap-1.5 transition-all whitespace-nowrap';
-          if (btnLabel) btnLabel.textContent = 'متابعة الطلب';
-          if (btnArrow) btnArrow.classList.remove('hidden');
-        } else {
-          if (iconWrap) iconWrap.className = 'skiper-dock-icon relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-slate-900/75 text-slate-200 flex items-center justify-center shrink-0 transition-colors';
-          if (btnArrow) btnArrow.classList.add('hidden');
-
-          if (isCartEmpty) {
-            hintEl.textContent = `الحد الأدنى للطلب: ${Domain.formatJOD(summary.minOrder)} د.أ`;
-            hintEl.className = 'text-[11px] sm:text-xs text-slate-200 font-semibold truncate';
-            if (statusDotEl) statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
-            btn.className = 'touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-4 sm:px-5 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-900/80 text-slate-300 border border-slate-700 flex items-center justify-center transition-all whitespace-nowrap';
-            if (btnLabel) btnLabel.textContent = 'متابعة الطلب';
-          } else {
-            hintEl.textContent = `متبقي ${Domain.formatJOD(remaining)} د.أ • (${summary.count} صنف)`;
-            hintEl.className = 'text-[11px] sm:text-xs text-amber-200 font-bold truncate';
-            if (statusDotEl) statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
-            btn.className = 'touch-fast btn-tactile shrink-0 h-11 sm:h-12 px-3.5 sm:px-5 rounded-2xl font-extrabold text-[11px] sm:text-xs bg-amber-500/20 text-amber-100 border border-amber-400/70 flex items-center justify-center transition-all whitespace-nowrap';
-            if (btnLabel) btnLabel.textContent = `متبقي ${Domain.formatJOD(remaining)} د`;
-          }
-        }
-
-        if (justUnlockedMinOrder) {
-          MicroFX.triggerThresholdCelebration();
-          MicroFX.triggerHaptic([18, 45, 25]);
-        }
-
-        prevTotalAmount = summary.totalAmount;
-        prevIsMinOrderMet = summary.isMinOrderMet;
-      }
-
-      function updateSheetProgress(summary) {
-        const cardEl = document.getElementById('sheet-progress-card');
-        const labelEl = document.getElementById('sheet-progress-label');
-        const pctEl = document.getElementById('sheet-progress-pct');
-        const barEl = document.getElementById('sheet-progress-bar');
-        const checkoutBtn = document.getElementById('sheet-checkout-btn');
-        if (!cardEl || !labelEl || !pctEl || !barEl) return;
-
-        const isEmpty = summary.count === 0;
-        const pct = summary.minOrder > 0 ? Math.min(100, Math.round((summary.totalAmount / summary.minOrder) * 100)) : 100;
-        const color = Domain.getProgressGradientColor(pct);
-        const remaining = Domain.round3(Math.max(0, summary.minOrder - summary.totalAmount));
-
-        barEl.style.width = `${isEmpty ? 0 : pct}%`;
-        barEl.style.backgroundColor = color;
-        pctEl.textContent = `${isEmpty ? 0 : pct}%`;
-
-        if (summary.isMinOrderMet) {
-          cardEl.className = 'mx-3.5 mt-2.5 p-2.5 rounded-2xl bg-emerald-50/90 border border-emerald-300 space-y-1.5 transition-colors duration-300';
-          labelEl.textContent = '✓ اكتمل الحد الأدنى! طلبك جاهز للإرسال الآن';
-          labelEl.className = 'font-extrabold text-emerald-900 truncate';
-          pctEl.className = 'font-black font-en text-[11px] px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0';
-          if (checkoutBtn) checkoutBtn.className = 'skiper-link-arrow skiper-ready-glow touch-fast btn-tactile px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-[#0F172A] font-extrabold text-xs shadow inline-flex items-center justify-center gap-1.5';
-        } else if (isEmpty) {
-          cardEl.className = 'mx-3.5 mt-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5 transition-colors duration-300';
-          labelEl.textContent = `الحد الأدنى للطلب: ${Domain.formatJOD(summary.minOrder)} د.أ`;
-          labelEl.className = 'font-extrabold text-[#0F294A] truncate';
-          pctEl.className = 'font-black font-en text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 shrink-0';
-          if (checkoutBtn) checkoutBtn.className = 'touch-fast btn-tactile px-5 py-2.5 rounded-2xl bg-slate-300 text-slate-600 font-extrabold text-xs inline-flex items-center justify-center gap-1.5';
-        } else {
-          cardEl.className = 'mx-3.5 mt-2.5 p-2.5 rounded-2xl bg-amber-50/90 border border-amber-300 space-y-1.5 transition-colors duration-300';
-          labelEl.textContent = `أضف بقيمة ${Domain.formatJOD(remaining)} د.أ لإكمال الحد الأدنى`;
-          labelEl.className = 'font-extrabold text-amber-950 truncate';
-          pctEl.className = 'font-black font-en text-[11px] px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 shrink-0';
-          if (checkoutBtn) checkoutBtn.className = 'touch-fast btn-tactile px-5 py-2.5 rounded-2xl bg-[#0F294A] hover:bg-[#1E3A8A] text-white font-extrabold text-xs shadow inline-flex items-center justify-center gap-1.5';
-        }
-      }
-
-      function renderSheetItems(animateRows = false) {
-        const summary = Selectors.selectCartSummary(Store.getState());
-        document.getElementById('sheet-summary-sub').textContent = `${summary.count} صنف • شامل الضريبة`;
-        const sheetTotalEl = document.getElementById('sheet-total-amount');
-        if (sheetTotalEl) MicroFX.animateNumberTicker(sheetTotalEl, summary.totalAmount, 3);
-        document.getElementById('sheet-total-label').textContent = summary.totalTaxAmount > 0
-          ? `شامل ضريبة ${Domain.formatJOD(summary.totalTaxAmount)} د`
-          : 'الإجمالي النهائي';
-        document.getElementById('clear-cart-trigger-btn')?.classList.toggle('hidden', summary.count === 0);
-        updateSheetProgress(summary);
-
-        const listEl = document.getElementById('sheet-items-list');
-        if (summary.count === 0) {
-          document.getElementById('clear-cart-confirm-bar')?.classList.add('hidden');
-          listEl.innerHTML = `
-            <div class="text-center py-9 space-y-2.5">
-              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">🛒</div>
-              <p class="text-xs font-extrabold text-slate-700">السلة فارغة حالياً</p>
-              <button type="button" data-action="close-cart-sheet" class="touch-fast btn-tactile px-4 py-1.5 rounded-xl bg-[#0F294A] text-white text-[11px] font-bold">تصفح الأصناف</button>
-            </div>
-          `;
-          return;
-        }
-
-        listEl.innerHTML = summary.lines.map((line, idx) => {
-          const reachedMax = line.effectiveMax !== null && line.qty >= line.effectiveMax;
-          const isLastUnit = line.qty === 1;
-          const hasBonus = Number(line.bonus || 0) > 0;
-          const enterClass = animateRows && idx < 10 ? 'sheet-row-enter ' : '';
-          const enterStyle = animateRows && idx < 10 ? ` style="animation-delay:${idx * 28}ms"` : '';
-          return `
-            <div data-sheet-item-row="${escapeHtml(line.id)}"${enterStyle} class="${enterClass}relative rounded-2xl overflow-hidden bg-rose-600">
-              <div class="absolute inset-y-0 left-0 w-24 flex items-center justify-center gap-1 text-white text-[11px] font-extrabold pointer-events-none">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                <span>حذف</span>
-              </div>
-              <div data-sheet-swipe-card class="relative z-10 bg-gray-50 border border-gray-200 rounded-2xl p-2.5 flex items-center justify-between gap-2 transition-transform duration-150 ease-out touch-pan-y">
-                <div class="min-w-0 flex-1">
-                  <p class="font-en text-xs font-bold text-gray-900 truncate" dir="ltr" style="text-align:right">${escapeHtml(line.name)}</p>
-                  <p class="text-[10.5px] text-gray-600 mt-0.5">
-                    ${hasBonus ? `${Domain.formatJOD(Domain.calcDiscountedUnitPrice(line.price, line.bonus))} د` : `${Domain.formatJOD(line.price)} د`} &bull; ض ${line.taxRate}%
-                  </p>
-                  <p class="text-[10.5px] font-extrabold text-[#0F294A] mt-0.5">الإجمالي: ${Domain.formatJOD(line.lineTotal)} د.أ</p>
-                </div>
-                <div class="flex items-center gap-1 shrink-0 bg-white border border-gray-200 rounded-xl p-1">
-                  <button type="button" data-action="sheet-inc" data-item-id="${escapeHtml(line.id)}" ${reachedMax ? 'data-at-max="1"' : ''} class="touch-fast btn-tactile w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center ${reachedMax ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-[#D97706] hover:bg-amber-700 text-white'}">+</button>
-                  <span data-qty-display="${escapeHtml(line.id)}" class="w-7 text-center text-xs font-black text-gray-900 font-en">${line.qty}</span>
-                  <button type="button" data-action="sheet-dec" data-item-id="${escapeHtml(line.id)}" title="${isLastUnit ? 'حذف الصنف' : 'إنقاص الكمية'}" class="touch-fast btn-tactile w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center ${isLastUnit ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-gray-100 text-gray-700'}">
-                    ${isLastUnit ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' : '-'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function removeItemAnimated(itemId) {
-        const rowEl = document.querySelector(`[data-sheet-item-row="${CSS.escape(itemId)}"]`);
-        if (rowEl) {
-          rowEl.classList.add('sheet-row-removing');
-          MicroFX.triggerHaptic(18);
-          setTimeout(() => {
-            CartActions.updateItemQuantity(itemId, 0, false);
-          }, 210);
-        } else {
-          CartActions.updateItemQuantity(itemId, 0, false);
-        }
-      }
-
-      function open() {
-        const backdrop = document.getElementById('cart-bottom-sheet');
-        const panel = document.getElementById('cart-sheet-panel');
-        if (!backdrop || !panel) return;
-        isClosing = false;
-        document.getElementById('clear-cart-confirm-bar')?.classList.add('hidden');
-        panel.style.transform = '';
-        backdrop.classList.remove('hidden', 'sheet-backdrop-closing');
-        panel.classList.remove('sheet-panel-closing');
-        backdrop.classList.add('sheet-backdrop-enter');
-        panel.classList.add('sheet-panel-enter');
-        renderSheetItems(true);
-      }
-
-      function close() {
-        if (isClosing) return;
-        const backdrop = document.getElementById('cart-bottom-sheet');
-        const panel = document.getElementById('cart-sheet-panel');
-        if (!backdrop || !panel || backdrop.classList.contains('hidden')) return;
-
-        isClosing = true;
-        document.getElementById('clear-cart-confirm-bar')?.classList.add('hidden');
-        backdrop.classList.remove('sheet-backdrop-enter');
-        panel.classList.remove('sheet-panel-enter');
-        backdrop.classList.add('sheet-backdrop-closing');
-        panel.classList.add('sheet-panel-closing');
-
-        setTimeout(() => {
-          backdrop.classList.add('hidden');
-          backdrop.classList.remove('sheet-backdrop-closing');
-          panel.classList.remove('sheet-panel-closing');
-          panel.style.transform = '';
-          isClosing = false;
-        }, 230);
-      }
-
-      function isOpen() {
-        return !document.getElementById('cart-bottom-sheet').classList.contains('hidden');
-      }
-
-      function bindSheetEvents() {
-        const sheet = document.getElementById('cart-bottom-sheet');
-        const panel = document.getElementById('cart-sheet-panel');
-        const dragZone = document.getElementById('cart-sheet-drag-zone');
-        const itemsList = document.getElementById('sheet-items-list');
-
-        // إغلاق السلة بالسحب للأسفل على مقبض السحب العلوي
-        if (dragZone && panel) {
-          let dragStartY = 0;
-          let dragDeltaY = 0;
-          let isDragging = false;
-
-          dragZone.addEventListener('pointerdown', (e) => {
-            dragStartY = e.clientY;
-            dragDeltaY = 0;
-            isDragging = true;
-            panel.style.transition = 'none';
-            dragZone.setPointerCapture?.(e.pointerId);
-          });
-
-          dragZone.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            dragDeltaY = Math.max(0, e.clientY - dragStartY);
-            panel.style.transform = `translateY(${dragDeltaY}px)`;
-          });
-
-          const endDrag = () => {
-            if (!isDragging) return;
-            isDragging = false;
-            panel.style.transition = '';
-            if (dragDeltaY > 90) {
-              close();
-            } else {
-              panel.style.transform = '';
-            }
-          };
-
-          dragZone.addEventListener('pointerup', endDrag);
-          dragZone.addEventListener('pointercancel', endDrag);
-        }
-
-        // سحب الصنف لليمين لإظهار خلفية الحذف الحمراء وإزالته بسلاسة
-        if (itemsList) {
-          let startX = 0;
-          let startY = 0;
-          let activeCard = null;
-          let activeRowId = null;
-          let isSwiping = false;
-
-          itemsList.addEventListener('touchstart', (e) => {
-            const card = e.target.closest('[data-sheet-swipe-card]');
-            if (!card || e.target.closest('button')) return;
-            activeCard = card;
-            activeRowId = card.closest('[data-sheet-item-row]')?.dataset.sheetItemRow || null;
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-            isSwiping = false;
-            card.style.transition = 'none';
-          }, { passive: true });
-
-          itemsList.addEventListener('touchmove', (e) => {
-            if (!activeCard) return;
-            const dx = e.touches[0].clientX - startX;
-            const dy = e.touches[0].clientY - startY;
-            if (!isSwiping && Math.abs(dy) > Math.abs(dx)) {
-              activeCard.style.transition = '';
-              activeCard = null;
+            if (btn.dataset.atMax === '1') {
+              MicroFX.triggerCardShake(btn.dataset.itemId);
+              MicroFX.triggerHaptic(35);
+              showToast('تم الوصول إلى الحد الأقصى المتاح لهذا الصنف', 'error');
               return;
             }
-            if (dx > 8) {
-              isSwiping = true;
-              const clamped = Math.min(dx, 128);
-              activeCard.style.transform = `translateX(${clamped}px)`;
-            }
-          }, { passive: true });
-
-          itemsList.addEventListener('touchend', (e) => {
-            if (!activeCard) return;
-            const card = activeCard;
-            const rowId = activeRowId;
-            const dx = e.changedTouches[0].clientX - startX;
-            card.style.transition = '';
-            activeCard = null;
-            activeRowId = null;
-
-            if (isSwiping && dx > 76 && rowId) {
-              card.style.transform = 'translateX(120%)';
-              removeItemAnimated(rowId);
-            } else {
-              card.style.transform = '';
-            }
-            isSwiping = false;
-          }, { passive: true });
-        }
-
-        sheet.addEventListener('click', (e) => {
-          if (e.target === sheet) return close();
-          const trigger = e.target.closest('[data-action]');
-          if (!trigger) return;
-          const action = trigger.dataset.action;
-
-          if (action === 'sheet-inc' || action === 'sheet-dec' || action === 'go-checkout' || action === 'confirm-clear-cart') {
-            MicroFX.pulseTactileButton(trigger);
-            MicroFX.spawnTouchRipple(trigger, e.clientX, e.clientY);
+            CartActions.updateItemQuantity(btn.dataset.itemId, 1, true);
+          } else if (action === 'dec') {
+            CartActions.updateItemQuantity(btn.dataset.itemId, -1, true);
+          } else if (action === 'open-cart-sheet') {
+            openCartSheet();
+          } else if (action === 'open-cart-summary') {
+            const summary = Selectors.selectCartSummary(Store.getState());
+            if (summary.count === 0) return showToast('يرجى إضافة صنف واحد على الأقل أولاً', 'error');
+            openCartSheet();
+          } else if (action === 'refresh-catalog') {
+            AppController.refreshCatalogManually();
+          } else if (action === 'open-admin') {
+            AdminView.openLoginOrDashboard();
+          } else if (action === 'restore-order') {
+            const lastOrder = StorageRepo.get(LS_KEYS.LAST_ORDER, null);
+            if (!lastOrder || !lastOrder.cart) return;
+            Store.dispatch({ type: 'SET_CART', cart: { ...lastOrder.cart } });
+            CartActions.clampCartToAvailableStock();
+            document.getElementById('restore-order-banner').classList.add('hidden');
+            showToast('تمت استعادة الأصناف السابقة إلى السلة', 'success');
+          } else if (action === 'dismiss-restore') {
+            document.getElementById('restore-order-banner').classList.add('hidden');
           }
+        });
 
-          if (action === 'close-cart-sheet') close();
-          else if (action === 'prompt-clear-cart') {
-            if (Selectors.selectCartSummary(Store.getState()).count === 0) return;
-            document.getElementById('clear-cart-confirm-bar')?.classList.remove('hidden');
+        document.getElementById('view-store').addEventListener('change', (e) => {
+          const input = e.target.closest('input[data-action="set-qty"]');
+          if (!input) return;
+          CartActions.updateItemQuantity(input.dataset.itemId, input.value, false);
+        });
+
+        document.getElementById('cart-bottom-sheet').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+
+          if (action === 'close-cart-sheet') {
+            closeCartSheet();
+          } else if (action === 'prompt-clear-cart') {
+            document.getElementById('clear-cart-confirm-bar').classList.remove('hidden');
           } else if (action === 'cancel-clear-cart') {
-            document.getElementById('clear-cart-confirm-bar')?.classList.add('hidden');
+            document.getElementById('clear-cart-confirm-bar').classList.add('hidden');
           } else if (action === 'confirm-clear-cart') {
-            document.getElementById('clear-cart-confirm-bar')?.classList.add('hidden');
             CartActions.clearCart();
+            document.getElementById('clear-cart-confirm-bar').classList.add('hidden');
+            closeCartSheet();
             showToast('تم إفراغ السلة بنجاح', 'info');
-            close();
-          } else if (action === 'sheet-inc') {
-            CartActions.updateItemQuantity(trigger.dataset.itemId, 1, true);
-          } else if (action === 'sheet-dec') {
-            const item = Selectors.resolveCartItem(Store.getState(), trigger.dataset.itemId);
+          } else if (action === 'inc') {
+            if (btn.dataset.atMax === '1') {
+              MicroFX.triggerCardShake(btn.dataset.itemId);
+              MicroFX.triggerHaptic(35);
+              showToast('تم الوصول إلى الحد الأقصى المتاح لهذا الصنف', 'error');
+              return;
+            }
+            CartActions.updateItemQuantity(btn.dataset.itemId, 1, true);
+          } else if (action === 'dec') {
+            const itemId = btn.dataset.itemId;
+            const item = Selectors.resolveCartItem(Store.getState(), itemId);
             const qty = item ? Selectors.getCartQtyForItem(Store.getState(), item) : 0;
-            if (qty <= 1) {
-              removeItemAnimated(trigger.dataset.itemId);
+            const rowEl = btn.closest('[data-sheet-item-row]');
+            if (qty === 1 && rowEl) {
+              rowEl.classList.add('sheet-row-removing');
+              setTimeout(() => {
+                CartActions.updateItemQuantity(itemId, -1, true);
+              }, 220);
             } else {
-              CartActions.updateItemQuantity(trigger.dataset.itemId, -1, true);
+              CartActions.updateItemQuantity(itemId, -1, true);
             }
           } else if (action === 'go-checkout') {
             const summary = Selectors.selectCartSummary(Store.getState());
-            if (summary.count === 0) return showToast('أضف أصنافاً إلى السلة أولاً', 'error');
-            if (!summary.isMinOrderMet) return showToast(`لم تصل للحد الأدنى المطلوب (${Domain.formatJOD(summary.minOrder)} د.أ)`, 'error');
-            close();
+            if (!summary.isMinOrderMet) {
+              return showToast(`متبقي ${Domain.formatJOD(summary.minOrder - summary.totalAmount)} د.أ لإكمال الحد الأدنى`, 'error');
+            }
+            closeCartSheet();
             CheckoutView.open();
           }
         });
       }
 
-      return { updateBottomBar, renderSheetItems, open, close, isOpen, bindSheetEvents };
+      return { render, patchItemCard, toggleWarehouseCardInPlace, updateBottomBar, renderCartBottomSheet, openCartSheet, closeCartSheet, bindEvents };
     })();
 
     // =========================================================================
-    // 13. CHECKOUT VIEW CONTROLLER
+    // 12. CHECKOUT VIEW CONTROLLER
     // =========================================================================
     const CheckoutView = (() => {
       function hydrateProfileInputs() {
-        const p = StorageRepo.get(LS_KEYS.PROFILE, {});
-        if (p.requesterName) document.getElementById('chk-requester-name').value = p.requesterName;
-        if (p.clinicName) document.getElementById('chk-clinic-name').value = p.clinicName;
-        if (p.phone) document.getElementById('chk-clinic-phone').value = p.phone;
-        if (p.area) document.getElementById('chk-clinic-area').value = p.area;
+        const profile = StorageRepo.get(LS_KEYS.PROFILE, {});
+        document.getElementById('chk-requester-name').value = profile.requesterName || '';
+        document.getElementById('chk-clinic-name').value = profile.clinicName || '';
+        document.getElementById('chk-clinic-phone').value = profile.phone || '';
+        document.getElementById('chk-clinic-area').value = profile.area || '';
       }
 
-      function saveProfileInputs() {
+      function saveProfileFromInputs() {
         StorageRepo.set(LS_KEYS.PROFILE, {
           requesterName: document.getElementById('chk-requester-name').value.trim(),
           clinicName: document.getElementById('chk-clinic-name').value.trim(),
@@ -5011,317 +4969,354 @@
         });
       }
 
-      function buildOrderTextAndUrl() {
+      function buildOrderMessage() {
         const state = Store.getState();
         const summary = Selectors.selectCartSummary(state);
-        const requesterName = document.getElementById('chk-requester-name').value.trim() || 'غير محدد';
+        const requesterName = document.getElementById('chk-requester-name').value.trim() || 'طبيب / عيادة';
         const clinicName = document.getElementById('chk-clinic-name').value.trim() || 'غير محدد';
         const phone = document.getElementById('chk-clinic-phone').value.trim() || 'غير محدد';
-        const area = document.getElementById('chk-clinic-area').value.trim() || 'غير محدد';
+        const area = document.getElementById('chk-clinic-area').value.trim();
         const notes = document.getElementById('chk-order-notes').value.trim();
 
         const lines = [
-          'طلب عيادة جديد — مستودع أدوية نماذج التميز',
-          `الطبيب / منفذ الطلب: ${requesterName}`,
-          `العيادة / المركز الطبي: ${clinicName}`,
-          `الهاتف: ${phone}`,
-          `العنوان: ${area}`,
-          '────────────────'
-        ];
+          '*طلب عيادة جديد - مستودع أدوية نماذج التميز*',
+          `━━━━━━━━━━━━━━`,
+          `*الطبيب:* ${requesterName}`,
+          `*العيادة:* ${clinicName}`,
+          `*الهاتف:* ${phone}`,
+          area ? `*العنوان:* ${area}` : null,
+          notes ? `*ملاحظات:* ${notes}` : null,
+          `━━━━━━━━━━━━━━`,
+          `*الأصناف المطلوبة (${summary.count}):*`
+        ].filter(Boolean);
 
-        summary.lines.forEach((l, i) => {
-          const itemTitle = `${i + 1}. ${l.name} (#${l.code})`;
-          const itemDetails = `   الكمية: ${l.qty} | البونص: ${l.bonus}% | الضريبة: ${l.taxRate}% | الصافي شامل الضريبة: ${Domain.formatJOD(l.lineTotal)} د.أ`;
-          lines.push(itemTitle, itemDetails);
+        summary.lines.forEach((line, idx) => {
+          lines.push(`${idx + 1}. ${line.name} [${line.code}]`);
+          lines.push(`   الكمية: ${line.qty} | الصافي: ${Domain.formatJOD(line.lineTotal)} د.أ (ضريبة ${line.taxRate}%)`);
         });
 
-        lines.push('────────────────');
+        lines.push(`━━━━━━━━━━━━━━`);
         lines.push(`المجموع قبل الضريبة: ${Domain.formatJOD(summary.subtotalAmount)} د.أ`);
         lines.push(`إجمالي الضريبة: ${Domain.formatJOD(summary.totalTaxAmount)} د.أ`);
-        lines.push(`الإجمالي النهائي المستحق: ${Domain.formatJOD(summary.totalAmount)} د.أ`);
-        lines.push(`عدد الأصناف: ${summary.count}`);
-        if (notes) lines.push(`ملاحظات: ${notes}`);
-
-        const messageText = lines.join('\n');
-        const waNumber = String(state.settings.whatsappNumber || '962790000000').replace(/[^\d]/g, '');
-        const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(messageText)}`;
-        return { messageText, waUrl, summary, requesterName, clinicName, phone, area, notes };
+        lines.push(`*الإجمالي النهائي المستحق: ${Domain.formatJOD(summary.totalAmount)} د.أ*`);
+        lines.push(``);
+        lines.push(`الطلب لا يُعتبر فاتورة رسمية، وتخضع بعض الأصناف لشروط وأحكام خاصة بالعيادات، وسيقوم فريق الكول سنتر بالتواصل معكم لتأكيد الطلب.`);
+        return lines.join('\n');
       }
 
-      function refreshCheckoutUI() {
-        const { messageText, waUrl, summary } = buildOrderTextAndUrl();
+      function refreshWhatsAppLink() {
+        const msg = buildOrderMessage();
+        const phone = String(Store.getState().settings.whatsappNumber || '').replace(/[^\d]/g, '');
+        const encoded = encodeURIComponent(msg);
+        const linkEl = document.getElementById('step2-whatsapp-link');
+        if (linkEl) {
+          linkEl.href = `https://wa.me/${phone}?text=${encoded}`;
+        }
+        document.getElementById('long-message-warning').classList.toggle('hidden', msg.length <= 1800);
+        return msg;
+      }
+
+      function open() {
+        hydrateProfileInputs();
+        const summary = Selectors.selectCartSummary(Store.getState());
         document.getElementById('chk-items-count').textContent = summary.count;
         document.getElementById('chk-items-total').textContent = `${Domain.formatJOD(summary.totalAmount)} د.أ`;
         document.getElementById('chk-subtotal-amount').textContent = `${Domain.formatJOD(summary.subtotalAmount)} د.أ`;
         document.getElementById('chk-tax-amount').textContent = `${Domain.formatJOD(summary.totalTaxAmount)} د.أ`;
         document.getElementById('chk-grand-total-amount').textContent = `${Domain.formatJOD(summary.totalAmount)} د.أ`;
 
-        document.getElementById('chk-items-summary').innerHTML = summary.lines.map(l => `
-          <div class="py-2 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="font-en font-bold text-gray-900 truncate" dir="ltr" style="text-align:right">${escapeHtml(l.name)}</p>
-              <p class="text-[10.5px] text-gray-500">كود #${escapeHtml(l.code)} &bull; كمية: ${l.qty} &bull; بونص: ${l.bonus}% &bull; ض: ${l.taxRate}%</p>
+        document.getElementById('chk-items-summary').innerHTML = summary.lines.map(line => `
+          <div class="py-1.5 flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="font-en font-bold text-gray-800 truncate" dir="ltr" style="text-align:left">${escapeHtml(line.name)}</p>
+              <p class="text-[10px] text-gray-500">#${escapeHtml(line.code)} • الكمية: ${line.qty} • ضريبة ${line.taxRate}%</p>
             </div>
-            <span class="font-black text-[#0F294A] shrink-0">${Domain.formatJOD(l.lineTotal)} د.أ</span>
+            <span class="font-extrabold text-[#0F294A] shrink-0">${Domain.formatJOD(line.lineTotal)} د.أ</span>
           </div>
         `).join('');
 
-        document.getElementById('long-message-warning').classList.toggle('hidden', messageText.length <= 1800);
-        document.getElementById('step2-whatsapp-link').href = waUrl;
-      }
-
-      function open() {
-        hydrateProfileInputs();
-        refreshCheckoutUI();
+        refreshWhatsAppLink();
         document.getElementById('view-store').classList.add('hidden');
         document.getElementById('view-admin').classList.add('hidden');
         document.getElementById('view-checkout').classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function backToStore() {
-        document.getElementById('view-checkout').classList.add('hidden');
-        document.getElementById('view-store').classList.remove('hidden');
-      }
-
-      function copyToClipboardFallback(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        ta.remove();
-        return ok;
-      }
-
-      function bindCheckoutEvents() {
-        const viewCheckout = document.getElementById('view-checkout');
-
-        viewCheckout.addEventListener('input', (e) => {
+      function bindEvents() {
+        document.getElementById('view-checkout').addEventListener('input', (e) => {
           if (e.target.dataset.action === 'profile-input') {
-            saveProfileInputs();
-            refreshCheckoutUI();
+            saveProfileFromInputs();
+            refreshWhatsAppLink();
           } else if (e.target.dataset.action === 'notes-input') {
-            refreshCheckoutUI();
+            refreshWhatsAppLink();
           }
         });
 
-        viewCheckout.addEventListener('click', async (e) => {
-          const trigger = e.target.closest('[data-action]');
-          if (!trigger) return;
-          const action = trigger.dataset.action;
+        document.getElementById('view-checkout').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
 
-          if (action === 'back-to-store') return backToStore();
-
-          if (action === 'copy-order-step1') {
-            const { messageText } = buildOrderTextAndUrl();
-            let copied = false;
+          if (action === 'back-to-store') {
+            document.getElementById('view-checkout').classList.add('hidden');
+            document.getElementById('view-store').classList.remove('hidden');
+          } else if (action === 'copy-order-step1') {
+            const msg = refreshWhatsAppLink();
             try {
-              if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(messageText);
-                copied = true;
-              } else {
-                copied = copyToClipboardFallback(messageText);
-              }
-            } catch {
-              copied = copyToClipboardFallback(messageText);
-            }
-            if (copied) {
-              document.getElementById('step1-copy-text').textContent = 'تم النسخ بنجاح ✓ — انتقل للخطوة 2';
-              showToast('تم نسخ نص الطلب بالكامل', 'success');
+              await navigator.clipboard.writeText(msg);
+              document.getElementById('step1-copy-text').textContent = 'تم نسخ نص الطلب بنجاح ✓';
+              showToast('تم نسخ نص الطلب! يمكنك الآن المتابعة لواتساب', 'success');
               setTimeout(() => {
                 document.getElementById('step1-copy-text').textContent = 'نسخ نص الطلب احتياطاً';
-              }, 3500);
-            } else {
-              showToast('تعذر النسخ التلقائي على هذا المتصفح', 'error');
+              }, 3000);
+            } catch {
+              showToast('تعذر النسخ التلقائي — يمكنك استخدام رابط واتساب مباشرة', 'error');
             }
-          }
-
-          if (action === 'whatsapp-step2') {
-            const reqName = document.getElementById('chk-requester-name').value.trim();
+          } else if (action === 'whatsapp-step2') {
+            const requesterName = document.getElementById('chk-requester-name').value.trim();
             const clinicName = document.getElementById('chk-clinic-name').value.trim();
             const phone = document.getElementById('chk-clinic-phone').value.trim();
 
-            if (!reqName || !clinicName || !phone) {
+            if (!requesterName || !clinicName || !phone) {
               e.preventDefault();
-              showToast('يرجى إدخال اسم الطبيب واسم العيادة ورقم الهاتف أولاً', 'error');
+              showToast('يرجى تعبئة اسم الطبيب واسم العيادة ورقم الهاتف أولاً', 'error');
               return;
             }
 
-            const built = buildOrderTextAndUrl();
-            if (!built.summary.isMinOrderMet) {
-              e.preventDefault();
-              showToast(`لم تصل للحد الأدنى المطلوب (${Domain.formatJOD(built.summary.minOrder)} د.أ)`, 'error');
-              return;
-            }
+            const summary = Selectors.selectCartSummary(Store.getState());
+            const msg = refreshWhatsAppLink();
+            const waUrl = `https://wa.me/${String(Store.getState().settings.whatsappNumber || '').replace(/[^\d]/g, '')}?text=${encodeURIComponent(msg)}`;
+            btn.href = waUrl;
 
-            trigger.href = built.waUrl;
-            const orderRecord = {
-              requesterName: built.requesterName,
-              clinicName: built.clinicName,
-              phone: built.phone,
-              area: built.area,
-              notes: built.notes,
-              itemsCount: built.summary.count,
-              subtotalAmount: built.summary.subtotalAmount,
-              totalTaxAmount: built.summary.totalTaxAmount,
-              totalAmount: built.summary.totalAmount,
-              items: built.summary.lines.map(l => ({
-                code: l.code,
-                name: l.name,
-                qty: l.qty,
-                price: l.price,
-                bonus: l.bonus,
-                tax: l.taxRate,
-                total: l.lineTotal
-              }))
+            const orderPayload = {
+              requesterName,
+              clinicName,
+              phone,
+              area: document.getElementById('chk-clinic-area').value.trim(),
+              notes: document.getElementById('chk-order-notes').value.trim(),
+              itemsCount: summary.count,
+              subtotalAmount: summary.subtotalAmount,
+              totalTaxAmount: summary.totalTaxAmount,
+              totalAmount: summary.totalAmount,
+              lines: summary.lines.map(l => ({
+                code: l.code, name: l.name, warehouse: l.warehouse, qty: l.qty, price: l.price, bonus: l.bonus, taxRate: l.taxRate, lineTotal: l.lineTotal
+              })),
+              createdAt: Date.now()
             };
 
             StorageRepo.set(LS_KEYS.LAST_ORDER, {
-              timestamp: Date.now(),
-              totalAmount: built.summary.totalAmount,
-              count: built.summary.count,
-              cart: { ...Store.getState().cart }
+              cart: { ...Store.getState().cart },
+              totalAmount: summary.totalAmount,
+              count: summary.count,
+              savedAt: Date.now()
             });
 
-            ClinicsLocalDB.logOrder(orderRecord).catch(() => {});
-            CloudWriteService.logOrder(orderRecord).catch(() => {});
-            showToast('تم حفظ طلب العيادة وجاري فتح واتساب...', 'success');
+            ClinicsLocalDB.logOrder(orderPayload).catch(() => {});
+            CloudWriteService.logOrder(orderPayload).catch(() => {});
+
+            showToast('جاري فتح واتساب لإتمام طلب العيادة...', 'success');
           }
         });
       }
 
-      return { open, bindCheckoutEvents };
+      return { open, bindEvents };
     })();
 
     // =========================================================================
-    // 14. ADMIN VIEW CONTROLLER
+    // 13. ADMIN VIEW CONTROLLER
     // =========================================================================
     const AdminView = (() => {
-      function compressLogoFileToDataUrl(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              const MAX_SIZE = 220;
-              let w = img.width || 1;
-              let h = img.height || 1;
-              if (w > MAX_SIZE || h > MAX_SIZE) {
-                if (w >= h) { h = Math.round((h * MAX_SIZE) / w); w = MAX_SIZE; }
-                else { w = Math.round((w * MAX_SIZE) / h); h = MAX_SIZE; }
-              }
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.clearRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0, w, h);
-              let dataUrl = canvas.toDataURL('image/png');
-              if (dataUrl.length > 90_000) dataUrl = canvas.toDataURL('image/webp', 0.85);
-              if (dataUrl.length > 90_000) dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-              resolve(dataUrl);
-            };
-            img.onerror = () => reject(new Error('تعذر قراءة الصورة'));
-            img.src = ev.target.result;
-          };
-          reader.onerror = () => reject(new Error('تعذر فتح ملف الصورة'));
-          reader.readAsDataURL(file);
-        });
-      }
+      let currentAdminItemsSearch = '';
+      let isFilterDrawerOpen = false;
 
-      function renderAuthUI() {
-        const badge = document.getElementById('admin-auth-email-badge');
-        if (badge) badge.textContent = Store.getState().auth.adminEmail || 'altamayoz-clinic';
-      }
+      function updateStatsHeader() {
+        const state = Store.getState();
+        const wlCount = Object.keys(state.settings.clinicsWhitelist || {}).length;
+        const activeCount = state.visibleItems.length;
+        const whCount = state.itemsByWarehouse.size;
+        document.getElementById('admin-stats-bar').textContent = `${activeCount} صنف معروض • ${whCount} بند/قسم • ${wlCount} كود عيادات معتمد`;
 
-      function openModal() {
-        if (Store.getState().auth.isAdminAuthenticated) return enterAdminPanel();
-        document.getElementById('admin-login-email').value = '';
-        document.getElementById('admin-login-pass').value = '';
-        document.getElementById('admin-login-modal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('admin-login-email').focus(), 100);
-      }
-
-      function closeModal() {
-        document.getElementById('admin-login-modal').classList.add('hidden');
-      }
-
-      async function handleLoginSubmit() {
-        const emailOrUser = document.getElementById('admin-login-email').value.trim();
-        const pass = document.getElementById('admin-login-pass').value.trim();
-        if (!emailOrUser || !pass) return showToast('أدخل البريد/اسم المستخدم وكلمة المرور', 'error');
-
-        const btn = document.getElementById('admin-login-submit-btn');
-        btn.disabled = true;
-        btn.textContent = 'جاري التحقق...';
-
-        try {
-          if (emailOrUser.includes('@')) {
-            const authRes = await CloudWriteService.loginAdmin(emailOrUser, pass);
-            if (authRes.ok) {
-              Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: true, adminEmail: authRes.email });
-              closeModal();
-              enterAdminPanel();
-              return showToast('تم تسجيل الدخول بحساب Firebase بنجاح', 'success');
-            }
-          }
-
-          const state = Store.getState();
-          const expectedUser = String(state.settings.adminUser || 'admin').trim();
-          const expectedPass = String(state.settings.adminPass || '1234').trim();
-
-          if (emailOrUser.toLowerCase() === expectedUser.toLowerCase() && pass === expectedPass) {
-            await CloudWriteService.ensureAuthReady();
-            Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: true, adminEmail: expectedUser });
-            closeModal();
-            enterAdminPanel();
-            showToast('تم تسجيل دخول الإدارة بنجاح', 'success');
+        const pill = document.getElementById('admin-cloud-sync-pill');
+        if (pill) {
+          if (state.cloudSync.status === 'syncing') {
+            pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+            pill.textContent = 'جاري المزامنة...';
+          } else if (state.cloudSync.status === 'degraded') {
+            pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30';
+            pill.textContent = 'وضع محلي (تحقق من الاتصال)';
           } else {
-            showToast('بيانات الدخول غير صحيحة', 'error');
+            pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            pill.textContent = 'Firebase متصل ✓';
           }
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'تسجيل الدخول';
         }
       }
 
-      async function handleLogout() {
-        await CloudWriteService.logoutAdmin();
-        Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: false, adminEmail: '' });
-        exitAdminPanel();
-        showToast('تم تسجيل الخروج بنجاح', 'info');
+      function renderClinicsFilterBadgeAndDrawer() {
+        const whitelist = Store.getState().settings.clinicsWhitelist || {};
+        const flatEntries = [];
+        for (const [code, val] of Object.entries(whitelist)) {
+          const arr = Array.isArray(val) ? val : [val];
+          arr.forEach(entry => {
+            if (!entry) return;
+            flatEntries.push({
+              code,
+              category: entry.category || 'مستلزمات العيادات العامة',
+              name: entry.name || '',
+              maxQty: Number(entry.maxQty || 0) > 0 ? Math.floor(Number(entry.maxQty)) : null
+            });
+          });
+        }
+
+        const badge = document.getElementById('active-clinics-filter-badge');
+        const box = document.getElementById('active-clinics-filter-summary-box');
+        const countEl = document.getElementById('active-clinics-filter-drawer-count');
+        const listEl = document.getElementById('active-clinics-filter-drawer-list');
+
+        if (flatEntries.length === 0) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gray-100 text-gray-600 border border-gray-200';
+          badge.textContent = 'غير مفعّل';
+          box.classList.add('hidden');
+          return;
+        }
+
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300';
+        badge.textContent = `مفعّل (${flatEntries.length} سجل)`;
+        box.classList.remove('hidden');
+        countEl.textContent = flatEntries.length;
+
+        listEl.innerHTML = flatEntries.slice(0, 150).map(e => `
+          <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="font-en font-bold text-indigo-800">#${escapeHtml(e.code)}</span>
+              <span class="text-gray-700 font-semibold mx-1">${escapeHtml(e.category)}</span>
+              ${e.name ? `<span class="font-en text-gray-500 text-[10px]">${escapeHtml(e.name)}</span>` : ''}
+            </div>
+            ${e.maxQty ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px] shrink-0">حد: ${e.maxQty}</span>` : ''}
+          </div>
+        `).join('');
       }
 
-      function enterAdminPanel() {
-        if (!Store.getState().auth.isAdminAuthenticated) return openModal();
-        renderAuthUI();
-        document.getElementById('view-store').classList.add('hidden');
-        document.getElementById('view-checkout').classList.add('hidden');
-        document.getElementById('view-admin').classList.remove('hidden');
+      function renderSuspendedRows() {
+        const rows = Store.getState().admin.suspendedRows || [];
+        document.getElementById('suspended-count').textContent = rows.length;
+        const listEl = document.getElementById('suspended-items-list');
+        if (rows.length === 0) {
+          listEl.innerHTML = `<p class="text-gray-400 text-center py-3">لا توجد صفوف معلقة حالياً</p>`;
+          return;
+        }
+        listEl.innerHTML = rows.map((r, idx) => `
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-amber-950">صف #${r.rowNum} • كود: ${escapeHtml(r.code)}</p>
+              <p class="text-[10.5px] text-amber-800 truncate">${escapeHtml(r.name || 'بدون اسم')} • السعر: ${escapeHtml(r.price || 'مفقود')}</p>
+            </div>
+            <button type="button" data-action="dismiss-suspended" data-idx="${idx}" class="px-2 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-bold">تجاهل</button>
+          </div>
+        `).join('');
+      }
 
+      function renderAdminItemsTab() {
+        const q = currentAdminItemsSearch.trim().toLowerCase();
+        const uniqueMap = new Map();
+        Store.getState().items.forEach(it => {
+          if (it.excludedByClinicFilter) return;
+          const cleanCode = it.canonicalId || Domain.normalizeCodeKey(it.code);
+          if (!uniqueMap.has(cleanCode)) uniqueMap.set(cleanCode, it);
+        });
+
+        let list = Array.from(uniqueMap.values());
+        if (q) {
+          list = list.filter(it =>
+            it.name.toLowerCase().includes(q) ||
+            String(it.code).toLowerCase().includes(q) ||
+            (it.warehouse || '').toLowerCase().includes(q)
+          );
+        }
+
+        const listEl = document.getElementById('admin-items-list');
+        if (list.length === 0) {
+          listEl.innerHTML = `<p class="text-center text-gray-400 text-xs py-8">لا توجد أصناف مطابقة</p>`;
+          return;
+        }
+
+        listEl.innerHTML = list.slice(0, 120).map(it => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="font-en text-xs font-bold text-gray-900 truncate" dir="ltr" style="text-align:left">${escapeHtml(it.name)}</p>
+              <p class="text-[10.5px] text-gray-500 truncate">#${escapeHtml(it.code)} • ${escapeHtml(it.warehouse)} • ${Domain.formatJOD(it.price)} د.أ</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-action="toggle-item-flash" data-code="${escapeHtml(it.code)}" data-wh="${escapeHtml(it.originalWarehouse || it.warehouse)}" class="touch-fast px-2 py-1 rounded-lg text-[10.5px] font-bold border ${it.isFlashSale ? 'bg-amber-500 text-white border-amber-600' : 'bg-gray-50 text-gray-700 border-gray-200'}">
+                ${it.isFlashSale ? '⚡ عرض' : 'عرض؟'}
+              </button>
+              <button type="button" data-action="toggle-item-hidden" data-code="${escapeHtml(it.code)}" data-wh="${escapeHtml(it.originalWarehouse || it.warehouse)}" class="touch-fast px-2 py-1 rounded-lg text-[10.5px] font-bold border ${it.isHidden ? 'bg-rose-600 text-white border-rose-700' : 'bg-gray-50 text-gray-700 border-gray-200'}">
+                ${it.isHidden ? 'مخفي' : 'ظاهر'}
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      async function renderOrdersTab() {
+        const listEl = document.getElementById('admin-orders-list');
+        listEl.innerHTML = `<p class="text-center text-gray-400 py-6">جاري تحميل سجل طلبات العيادات...</p>`;
+
+        const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
+        let orders = [];
+        let sourceLabel = 'Firebase';
+
+        try {
+          const cloudRes = await CloudReadService.fetchOrders(SIXTY_DAYS_MS);
+          orders = cloudRes.orders || [];
+        } catch {
+          sourceLabel = 'محلي (الجهاز)';
+          const localRes = await ClinicsLocalDB.fetchRecentOrders();
+          orders = localRes.orders || [];
+        }
+
+        if (orders.length === 0) {
+          listEl.innerHTML = `<p class="text-center text-gray-400 py-8">لا توجد طلبات مسجلة خلال آخر 60 يوماً</p>`;
+          return;
+        }
+
+        listEl.innerHTML = `
+          <div class="text-[10px] font-bold text-gray-500 px-1">المصدر: ${sourceLabel} • العدد: ${orders.length}</div>
+          ${orders.map(o => `
+            <div class="border border-gray-200 rounded-2xl p-3 bg-gray-50/70 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-extrabold text-[#0F294A]">${escapeHtml(o.clinicName || 'عيادة')} — ${escapeHtml(o.requesterName || '')}</p>
+                <span class="font-black text-emerald-700 shrink-0">${Domain.formatJOD(o.totalAmount)} د.أ</span>
+              </div>
+              <p class="text-[10.5px] text-gray-600">هاتف: ${escapeHtml(o.phone || '')} • أصناف: ${Number(o.itemsCount || o.lines?.length || 0)} • ${formatLastUpdatedText(o.createdAt)}</p>
+              ${o.notes ? `<p class="text-[10.5px] text-amber-800 bg-amber-50 px-2 py-1 rounded-lg">${escapeHtml(o.notes)}</p>` : ''}
+            </div>
+          `).join('')}
+        `;
+      }
+
+      function populateSettingsForm() {
         const s = Store.getState().settings;
-        document.getElementById('set-min-order').value = s.minOrder;
-        document.getElementById('set-whatsapp').value = s.whatsappNumber;
+        document.getElementById('set-min-order').value = s.minOrder ?? 30;
+        document.getElementById('set-whatsapp').value = s.whatsappNumber || '';
         document.getElementById('set-max-item-qty').value = s.maxItemQty || 0;
-        const annInput = document.getElementById('set-announcement-text');
-        if (annInput) annInput.value = s.announcementText || '';
+        document.getElementById('set-announcement-text').value = s.announcementText || '';
 
-        updateStatsBar();
-        renderClinicsFilterStatus();
-        renderSuspendedRows();
-        renderAdminItemsList();
-        applyLogoToUI();
-        switchTab(Store.getState().admin.activeTab || 'excel');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+        const logoUrl = Domain.sanitizeImageUrl(s.logoUrl);
+        const preview = document.getElementById('admin-logo-preview');
+        const placeholder = document.getElementById('admin-logo-placeholder');
+        const removeBtn = document.getElementById('remove-logo-btn');
 
-      function exitAdminPanel() {
-        document.getElementById('view-admin').classList.add('hidden');
-        document.getElementById('view-store').classList.remove('hidden');
-        StoreView.render();
+        if (logoUrl) {
+          preview.src = logoUrl;
+          preview.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          removeBtn.classList.remove('hidden');
+        } else {
+          preview.removeAttribute('src');
+          preview.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+          removeBtn.classList.add('hidden');
+        }
       }
 
       function switchTab(tab) {
@@ -5333,707 +5328,516 @@
             ? 'touch-fast btn-tactile py-1.5 px-2 rounded-xl text-[11px] font-extrabold bg-[#0F294A] text-white'
             : 'touch-fast btn-tactile py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-gray-600 hover:bg-gray-100';
         });
-        if (tab === 'orders') loadAndRenderOrders();
+
+        if (tab === 'excel') {
+          renderClinicsFilterBadgeAndDrawer();
+          renderSuspendedRows();
+        } else if (tab === 'items') {
+          renderAdminItemsTab();
+        } else if (tab === 'orders') {
+          renderOrdersTab();
+        } else if (tab === 'settings') {
+          populateSettingsForm();
+        }
       }
 
-      function updateStatsBar() {
-        const state = Store.getState();
-        document.getElementById('admin-stats-bar').textContent =
-          `${state.visibleItems.length} صنف ظاهر للعيادات • ${state.itemsByWarehouse.size} بند/قسم`;
+      function openDashboard() {
+        document.getElementById('admin-login-modal').classList.add('hidden');
+        document.getElementById('view-store').classList.add('hidden');
+        document.getElementById('view-checkout').classList.add('hidden');
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('admin-auth-email-badge').textContent = Store.getState().auth.adminEmail || 'admin';
+        updateStatsHeader();
+        switchTab(Store.getState().admin.activeTab || 'excel');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function renderClinicsFilterStatus() {
-        const whitelist = Store.getState().settings.clinicsWhitelist || {};
-        const entries = Object.entries(whitelist).flatMap(([code, val]) => {
-          const list = Array.isArray(val) ? val : [val];
-          return list.map(v => ({ code, category: v.category || 'مستلزمات العيادات العامة', name: v.name || '', maxQty: Number(v.maxQty || 0) > 0 ? Math.floor(Number(v.maxQty)) : null }));
+      function openLoginOrDashboard() {
+        if (Store.getState().auth.isAdminAuthenticated) openDashboard();
+        else document.getElementById('admin-login-modal').classList.remove('hidden');
+      }
+
+      async function handleAdminLogin() {
+        const userOrEmail = document.getElementById('admin-login-email').value.trim();
+        const pass = document.getElementById('admin-login-pass').value;
+        if (!userOrEmail || !pass) return showToast('يرجى إدخال اسم المستخدم/البريد وكلمة المرور', 'error');
+
+        const s = Store.getState().settings;
+        if (userOrEmail === (s.adminUser || 'admin') && pass === String(s.adminPass || '1234')) {
+          Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: true, adminEmail: userOrEmail });
+          openDashboard();
+          showToast('تم تسجيل الدخول إلى إدارة البوابة', 'success');
+          return;
+        }
+
+        const btn = document.getElementById('admin-login-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'جاري التحقق...';
+        const res = await CloudWriteService.loginAdmin(userOrEmail, pass);
+        btn.disabled = false;
+        btn.textContent = 'تسجيل الدخول';
+
+        if (res.ok) {
+          Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: true, adminEmail: res.email });
+          openDashboard();
+          showToast('تم تسجيل الدخول عبر Firebase Auth', 'success');
+        } else {
+          showToast('بيانات الدخول غير صحيحة', 'error');
+        }
+      }
+
+      function compressLogoFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const MAX_DIM = 220;
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > MAX_DIM) {
+                h = Math.round((h * MAX_DIM) / w);
+                w = MAX_DIM;
+              } else if (h >= w && h > MAX_DIM) {
+                w = Math.round((w * MAX_DIM) / h);
+                h = MAX_DIM;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/png', 0.85));
+            };
+            img.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error('فشل فتح الصورة'));
+          reader.readAsDataURL(file);
         });
-        const uniqueCodes = new Set(entries.map(e => e.code)).size;
-        const uniqueCategories = new Set(entries.map(e => e.category)).size;
-        const badge = document.getElementById('active-clinics-filter-badge');
-        const summaryBox = document.getElementById('active-clinics-filter-summary-box');
-        const drawerCount = document.getElementById('active-clinics-filter-drawer-count');
-        const drawerListEl = document.getElementById('active-clinics-filter-drawer-list');
-
-        if (entries.length === 0) {
-          badge.textContent = 'غير مفعّل';
-          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200';
-          summaryBox?.classList.add('hidden');
-          return;
-        }
-
-        badge.textContent = `مفعّل: ${uniqueCodes} صنف في ${uniqueCategories} بند`;
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
-        summaryBox?.classList.remove('hidden');
-        if (drawerCount) drawerCount.textContent = entries.length;
-        if (drawerListEl) {
-          drawerListEl.innerHTML = entries.map(e => `
-            <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <span class="font-mono text-[10px] font-bold text-indigo-700">#${escapeHtml(e.code)}</span>
-                <span class="text-gray-800 font-semibold mx-1">${escapeHtml(e.name || 'صنف عيادات')}</span>
-                ${e.maxQty ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">أقصى: ${e.maxQty}</span>` : ''}
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 shrink-0">${escapeHtml(e.category)}</span>
-            </div>
-          `).join('');
-        }
       }
 
-      function renderAdminItemsList() {
-        const state = Store.getState();
-        const q = (document.getElementById('admin-item-search').value || '').trim().toLowerCase();
-        let list = state.items;
-        if (q) {
-          list = list.filter(it =>
-            it.name.toLowerCase().includes(q) ||
-            String(it.code).toLowerCase().includes(q) ||
-            (it.warehouse || '').toLowerCase().includes(q)
-          );
-        }
-
-        const container = document.getElementById('admin-items-list');
-        if (list.length === 0) {
-          container.innerHTML = `<div class="p-6 text-center text-xs text-gray-500">لا توجد أصناف مطابقة</div>`;
-          return;
-        }
-
-        container.innerHTML = list.slice(0, 100).map(it => `
-          <div class="py-2.5 px-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] ${it.excludedByClinicFilter ? 'opacity-50 bg-gray-50' : ''}">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1">
-                <span class="font-mono font-bold text-gray-700">#${escapeHtml(it.code)}</span>
-                <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0F294A] text-[10px] font-bold">${escapeHtml(it.warehouse)}</span>
-                ${it.maxOrderQty ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">أقصى: ${it.maxOrderQty}</span>` : ''}
-                ${it.excludedByClinicFilter ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">مستبعد</span>` : ''}
-              </div>
-              <p class="font-en font-bold text-gray-900 truncate mt-0.5" dir="ltr" style="text-align:right">${escapeHtml(it.name)}</p>
-              <p class="text-[10.5px] text-gray-500">سعر: ${Domain.formatJOD(it.price)} د &bull; بونص: ${it.bonus}% &bull; ض: ${it.tax}%</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="inline-flex items-center gap-1 cursor-pointer px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-bold text-[10.5px]">
-                <input type="checkbox" data-action="toggle-item-flash" data-item-id="${escapeHtml(it.id)}" ${it.isFlashSale ? 'checked' : ''} class="accent-amber-600" />
-                <span>⚡ عرض</span>
-              </label>
-              <label class="inline-flex items-center gap-1 cursor-pointer px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-bold text-[10.5px]">
-                <input type="checkbox" data-action="toggle-item-hidden" data-item-id="${escapeHtml(it.id)}" ${it.isHidden ? 'checked' : ''} class="accent-rose-600" />
-                <span>إخفاء</span>
-              </label>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      function renderSuspendedRows() {
-        const rows = Store.getState().admin.suspendedRows || [];
-        document.getElementById('suspended-count').textContent = rows.length;
-        const container = document.getElementById('suspended-items-list');
-        if (rows.length === 0) {
-          container.innerHTML = `<p class="text-gray-400 text-center py-2">لا توجد صفوف معلقة حالياً</p>`;
-          return;
-        }
-        container.innerHTML = rows.slice(0, 30).map((r, idx) => `
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-mono font-bold text-amber-900">#${escapeHtml(r.code)}</span>
-              <span class="text-gray-800 mx-1">${escapeHtml(r.name || 'بدون اسم')}</span>
-              <span class="text-amber-700 text-[10px]">(صف ${r.rowNum})</span>
-            </div>
-            <div class="flex items-center gap-1">
-              <input type="number" step="0.01" placeholder="السعر" data-fix-price="${idx}" value="${escapeHtml(r.price)}" class="w-16 bg-white border border-amber-300 rounded px-1.5 py-0.5 text-[11px] outline-none" />
-              <button type="button" data-action="approve-suspended" data-idx="${idx}" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">اعتماد</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      async function loadAndRenderOrders() {
-        const listEl = document.getElementById('admin-orders-list');
-        listEl.innerHTML = `<p class="text-center text-gray-500 py-4">جاري تحميل الطلبات...</p>`;
-
-        const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
-        let orders = [];
-        try {
-          const cloudRes = await CloudReadService.fetchOrders(SIXTY_DAYS_MS);
-          orders = cloudRes.orders || [];
-        } catch {
-          const localRes = await ClinicsLocalDB.fetchRecentOrders();
-          orders = localRes.orders || [];
-        }
-
-        if (orders.length === 0) {
-          listEl.innerHTML = `<p class="text-center text-gray-400 py-6">لا توجد طلبات مسجلة خلال آخر 60 يوماً</p>`;
-          return;
-        }
-
-        listEl.innerHTML = orders.map(o => `
-          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-[#0F294A]">${escapeHtml(o.clinicName || 'عيادة')} — ${escapeHtml(o.requesterName || '')}</span>
-              <span class="font-black text-emerald-700">${Domain.formatJOD(o.totalAmount)} د.أ</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-[10.5px] text-gray-600">
-              <span>📞 ${escapeHtml(o.phone || '-')}</span>
-              <span>📍 ${escapeHtml(o.area || '-')}</span>
-              <span>🧾 ${o.itemsCount || (o.items?.length || 0)} صنف</span>
-              <span>🕒 ${formatLastUpdatedText(o.createdAt)}</span>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      function bindAdminEvents() {
+      function bindEvents() {
         document.getElementById('admin-login-modal').addEventListener('click', (e) => {
-          if (e.target.id === 'admin-login-modal') return closeModal();
-          const trigger = e.target.closest('[data-action]');
-          if (!trigger) return;
-          if (trigger.dataset.action === 'close-admin-modal') closeModal();
-          else if (trigger.dataset.action === 'submit-admin-login') handleLoginSubmit();
+          if (e.target.id === 'admin-login-modal' || e.target.closest('[data-action="close-admin-modal"]')) {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+          } else if (e.target.closest('[data-action="submit-admin-login"]')) {
+            handleAdminLogin();
+          }
         });
 
         document.getElementById('admin-login-pass').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') handleLoginSubmit();
+          if (e.key === 'Enter') handleAdminLogin();
         });
 
-        const viewAdmin = document.getElementById('view-admin');
-
-        viewAdmin.addEventListener('input', (e) => {
-          if (e.target.dataset.action === 'admin-item-search') renderAdminItemsList();
-        });
-
-        viewAdmin.addEventListener('change', async (e) => {
-          const action = e.target.dataset.action;
-
-          if (action === 'toggle-item-flash' || action === 'toggle-item-hidden') {
-            const item = Store.getState().itemsById.get(e.target.dataset.itemId);
-            if (!item) return;
-            const field = action === 'toggle-item-flash' ? 'isFlashSale' : 'isHidden';
-            const checked = e.target.checked;
-            const whCodeKey = Domain.getWarehouseCodeKey(item.code, item.originalWarehouse || item.warehouse);
-            const nextMem = { ...Store.getState().settings.codeMemory };
-            nextMem[whCodeKey] = { ...(nextMem[whCodeKey] || {}), [field]: checked };
-
-            Store.getState().items.forEach(it => {
-              if (it.code === item.code) it[field] = checked;
-            });
-            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: nextMem } });
-            Store.dispatch({ type: 'REBUILD_INDEXES' });
-            renderAdminItemsList();
-            updateStatsBar();
-            return;
+        document.getElementById('view-admin').addEventListener('input', (e) => {
+          if (e.target.dataset.action === 'admin-item-search') {
+            currentAdminItemsSearch = e.target.value;
+            renderAdminItemsTab();
           }
+        });
+
+        document.getElementById('view-admin').addEventListener('change', async (e) => {
+          const input = e.target;
+          const action = input.dataset.action;
+          const file = input.files?.[0];
+          if (!action || !file) return;
 
           if (action === 'upload-catalog-excel') {
-            const file = e.target.files?.[0];
-            if (!file) return;
             try {
+              showToast('جاري تحليل ملف الأصناف...', 'info');
               const rows = await ExcelParser.readExcelRows(file);
-              const s = Store.getState().settings;
-              const { parsed, suspended } = ExcelParser.parseCatalogRows(rows, s.codeMemory, s.clinicsWhitelist);
-              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: parsed, suspendedRows: suspended } });
+              const { parsed, suspended } = ExcelParser.parseCatalogRows(
+                rows,
+                Store.getState().settings.codeMemory,
+                Store.getState().settings.clinicsWhitelist
+              );
+              const matched = parsed.filter(i => !i.excludedByClinicFilter).length;
+              const excluded = parsed.length - matched;
 
-              const activeCount = parsed.filter(it => !it.excludedByClinicFilter).length;
-              const excludedCount = parsed.length - activeCount;
-              document.getElementById('excel-preview-stats').textContent =
-                `إجمالي الصفوف الصالحة: ${parsed.length} | ظاهر للعيادات: ${activeCount} | مستثنى (صيدليات): ${excludedCount} | معلق: ${suspended.length}`;
-              document.getElementById('excel-import-preview-list').innerHTML = parsed.filter(it => !it.excludedByClinicFilter).slice(0, 20).map(it => `
+              Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: parsed, suspendedRows: suspended } });
+              document.getElementById('excel-import-preview').classList.remove('hidden');
+              document.getElementById('excel-preview-stats').textContent = `إجمالي المقروء: ${parsed.length} | مطابق للعيادات: ${matched} | مستبعد: ${excluded} | معلق: ${suspended.length}`;
+              document.getElementById('excel-import-preview-list').innerHTML = parsed.filter(i => !i.excludedByClinicFilter).slice(0, 40).map(it => `
                 <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
-                  <span class="font-en truncate" dir="ltr">#${escapeHtml(it.code)} - ${escapeHtml(it.name)}</span>
-                  <span class="font-bold text-[#0F294A] shrink-0">${Domain.formatJOD(it.price)} د</span>
+                  <span class="font-en truncate" dir="ltr">#${escapeHtml(it.code)} ${escapeHtml(it.name)}</span>
+                  <span class="font-bold text-[#0F294A] shrink-0">${Domain.formatJOD(it.price)} د.أ</span>
                 </div>
               `).join('');
-              document.getElementById('excel-import-preview').classList.remove('hidden');
               renderSuspendedRows();
-              showToast(`تم تحليل الملف: ${activeCount} صنف مطابق للعيادات`, 'success');
             } catch (err) {
-              showToast(err?.message || 'تعذر قراءة ملف Excel', 'error');
+              showToast(err.message || 'فشل قراءة ملف Excel', 'error');
             } finally {
-              e.target.value = '';
+              input.value = '';
             }
-          }
-
-          if (action === 'upload-clinics-filter-excel') {
-            const file = e.target.files?.[0];
-            if (!file) return;
+          } else if (action === 'upload-clinics-filter-excel') {
             try {
+              showToast('جاري تحليل ملف أصناف وبنود العيادات...', 'info');
               const sheets = await ExcelParser.readExcelSheets(file);
               const { parsedWhitelist, validRowsCount, duplicateRowsCount, skippedRowsCount } = ExcelParser.parseClinicsFilterSheets(sheets);
-              if (validRowsCount === 0) return showToast('لم يتم العثور على أكواد صالحة داخل الملف', 'error');
               Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingClinicsWhitelist: parsedWhitelist } });
 
-              const uniqueCodes = Object.keys(parsedWhitelist).length;
-              const extras = [];
-              if (duplicateRowsCount > 0) extras.push(`مكرر مدموج: ${duplicateRowsCount}`);
-              if (skippedRowsCount > 0) extras.push(`بدون كود: ${skippedRowsCount}`);
-              document.getElementById('clinics-filter-preview-stats').textContent =
-                `تم قراءة ${validRowsCount} سجل فريد (${uniqueCodes} كود صنف)${extras.length ? ' • ' + extras.join(' • ') : ''}`;
-              const allPreviewEntries = Object.values(parsedWhitelist).flat();
-              const previewLimit = 100;
-              document.getElementById('clinics-filter-preview-table').innerHTML = allPreviewEntries.slice(0, previewLimit).map(en => `
-                <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0 truncate">
-                    <span class="font-mono text-indigo-700 font-bold">#${escapeHtml(en.code)}</span>
-                    <span class="mx-1">${escapeHtml(en.name || '')}</span>
-                    ${en.maxQty ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">أقصى: ${en.maxQty}</span>` : ''}
-                  </div>
-                  <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold shrink-0">${escapeHtml(en.category)}</span>
-                </div>
-              `).join('') + (allPreviewEntries.length > previewLimit
-                ? `<div class="px-2.5 py-1.5 text-center text-[10.5px] font-bold text-indigo-700 bg-indigo-50/60">تم عرض أول ${previewLimit} سجل للمعاينة — سيتم اعتماد كامل ${allPreviewEntries.length} سجل عند الحفظ</div>`
-                : '');
               document.getElementById('clinics-filter-preview').classList.remove('hidden');
-              showToast(`تم قراءة ${validRowsCount} سجل بنود عيادات`, 'success');
-            } catch (err) {
-              showToast(err?.message || 'تعذر قراءة ملف أصناف العيادات', 'error');
-            } finally {
-              e.target.value = '';
-            }
-          }
-
-          if (action === 'upload-logo-file') {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-              const dataUrl = await compressLogoFileToDataUrl(file);
-              await CloudWriteService.saveSettings({ logoUrl: dataUrl });
-              applyLogoToUI();
-              showToast('تم رفع الشعار ومزامنته مع Firebase', 'success');
-            } catch (err) {
-              showToast(err?.message || 'فشل معالجة الشعار', 'error');
-            } finally {
-              e.target.value = '';
-            }
-          }
-
-          if (action === 'import-backup-json') {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-              const data = JSON.parse(await file.text());
-              if (!data || typeof data !== 'object') throw new Error('صيغة JSON غير صالحة');
-              if (data.settings) {
-                await CloudWriteService.saveSettings(data.settings);
+              document.getElementById('clinics-filter-preview-stats').textContent = `تمت قراءة ${validRowsCount} سجل • مكرر مدمج: ${duplicateRowsCount} • متخطى: ${skippedRowsCount}`;
+              const flat = [];
+              for (const [code, arr] of Object.entries(parsedWhitelist)) {
+                arr.forEach(item => flat.push({ code, ...item }));
               }
-              if (Array.isArray(data.items)) {
+              document.getElementById('clinics-filter-preview-table').innerHTML = flat.slice(0, 60).map(e => `
+                <div class="px-2.5 py-1.5 flex items-center justify-between gap-2">
+                  <span class="truncate"><strong>#${escapeHtml(e.code)}</strong> — ${escapeHtml(e.category)}</span>
+                  ${e.maxQty ? `<span class="text-amber-800 font-bold shrink-0">حد: ${e.maxQty}</span>` : ''}
+                </div>
+              `).join('');
+            } catch (err) {
+              showToast(err.message || 'فشل تحليل ملف البنود', 'error');
+            } finally {
+              input.value = '';
+            }
+          } else if (action === 'upload-logo-file') {
+            try {
+              const dataUrl = await compressLogoFile(file);
+              await CloudWriteService.saveSettings({ logoUrl: dataUrl });
+              populateSettingsForm();
+              showToast('تم حفظ وتحديث شعار المستودع', 'success');
+            } catch (err) {
+              showToast(err.message || 'تعذر حفظ الشعار', 'error');
+            } finally {
+              input.value = '';
+            }
+          } else if (action === 'import-backup-json') {
+            try {
+              const text = await file.text();
+              const parsed = JSON.parse(text);
+              if (parsed.settings) await CloudWriteService.saveSettings(parsed.settings);
+              if (Array.isArray(parsed.items)) {
                 const nowTs = Date.now();
-                Store.dispatch({ type: 'SET_ITEMS', items: data.items, markCatalogLoaded: true });
+                Store.dispatch({ type: 'SET_ITEMS', items: parsed.items, markCatalogLoaded: true });
                 await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
                 await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
               }
-              applyLogoToUI();
-              applyAnnouncementToUI();
-              renderClinicsFilterStatus();
-              renderAdminItemsList();
-              updateStatsBar();
-              showToast('تم استيراد النسخة الاحتياطية ومزامنتها بنجاح', 'success');
-            } catch (err) {
-              showToast(err?.message || 'فشل استيراد ملف JSON', 'error');
+              updateStatsHeader();
+              populateSettingsForm();
+              renderClinicsFilterBadgeAndDrawer();
+              showToast('تم استيراد النسخة الاحتياطية بنجاح', 'success');
+            } catch {
+              showToast('ملف النسخة الاحتياطية غير صالح', 'error');
             } finally {
-              e.target.value = '';
+              input.value = '';
             }
           }
         });
 
-        viewAdmin.addEventListener('click', async (e) => {
-          const trigger = e.target.closest('[data-action]');
-          if (!trigger) return;
-          const action = trigger.dataset.action;
+        document.getElementById('view-admin').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
 
-          if (action === 'exit-admin') return exitAdminPanel();
-          if (action === 'logout-admin') return handleLogout();
-          if (action === 'switch-admin-tab') return switchTab(trigger.dataset.tab);
-          if (action === 'download-template') return ExcelParser.downloadTemplate(trigger.dataset.template);
-          if (action === 'reload-orders') return loadAndRenderOrders();
-
-          if (action === 'clear-announcement-text') {
-            const annInput = document.getElementById('set-announcement-text');
-            if (annInput) {
-              annInput.value = '';
-              annInput.focus();
-            }
-            return;
-          }
-
-          if (action === 'show-confirm-clear-items') return document.getElementById('confirm-clear-box').classList.remove('hidden');
-          if (action === 'hide-confirm-clear-items') return document.getElementById('confirm-clear-box').classList.add('hidden');
-          if (action === 'execute-clear-items') {
-            const nowTs = Date.now();
+          if (action === 'exit-admin') {
+            document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('view-store').classList.remove('hidden');
+          } else if (action === 'logout-admin') {
+            await CloudWriteService.logoutAdmin();
+            Store.dispatch({ type: 'SET_AUTH', isAdminAuthenticated: false, adminEmail: '' });
+            document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('view-store').classList.remove('hidden');
+            showToast('تم تسجيل الخروج من لوحة الإدارة', 'info');
+          } else if (action === 'switch-admin-tab') {
+            switchTab(btn.dataset.tab);
+          } else if (action === 'download-template') {
+            ExcelParser.downloadTemplate(btn.dataset.template);
+          } else if (action === 'show-confirm-clear-items') {
+            document.getElementById('confirm-clear-box').classList.remove('hidden');
+          } else if (action === 'hide-confirm-clear-items') {
             document.getElementById('confirm-clear-box').classList.add('hidden');
+          } else if (action === 'execute-clear-items') {
+            const nowTs = Date.now();
             Store.dispatch({ type: 'SET_ITEMS', items: [], markCatalogLoaded: true });
             await ClinicsLocalDB.clearItems();
             await CloudWriteService.saveCatalog([], nowTs);
-            renderAdminItemsList();
-            updateStatsBar();
-            showToast('تم حذف القائمة ومزامنة التغيير', 'info');
-          }
-
-          if (action === 'show-confirm-clear-clinics-filter') return document.getElementById('confirm-clear-clinics-filter-box').classList.remove('hidden');
-          if (action === 'hide-confirm-clear-clinics-filter') return document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
-          if (action === 'execute-clear-clinics-filter') {
-            document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
+            document.getElementById('confirm-clear-box').classList.add('hidden');
+            updateStatsHeader();
+            showToast('تم حذف قائمة الأصناف ومزامنتها', 'info');
+          } else if (action === 'commit-imported-items') {
+            const items = Store.getState().admin.pendingImportItems || [];
+            if (items.length === 0) return;
             const nowTs = Date.now();
-            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { clinicsWhitelist: {}, catalogUpdatedAt: nowTs }, reapplyRules: true });
-            await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-            await CloudWriteService.saveSettings({ clinicsWhitelist: {}, catalogUpdatedAt: nowTs });
-            renderClinicsFilterStatus();
-            renderAdminItemsList();
-            updateStatsBar();
-            showToast('تم إلغاء تصفية العيادات', 'info');
-          }
-
-          if (action === 'commit-imported-items') {
-            const pending = Store.getState().admin.pendingImportItems || [];
-            if (pending.length === 0) return showToast('لا توجد بيانات لاستيرادها', 'error');
-            const nowTs = Date.now();
+            Store.dispatch({ type: 'SET_ITEMS', items, markCatalogLoaded: true });
             Store.dispatch({ type: 'MERGE_SETTINGS', patch: { lastUpdatedAt: nowTs, catalogUpdatedAt: nowTs } });
-            Store.dispatch({ type: 'SET_ITEMS', items: pending, markCatalogLoaded: true });
             await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-            const saveRes = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+            const res = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
             document.getElementById('excel-import-preview').classList.add('hidden');
+            Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { pendingImportItems: [] } });
             CartActions.clampCartToAvailableStock();
-            renderAdminItemsList();
-            updateStatsBar();
-            showToast(saveRes.ok ? 'تم اعتماد القائمة وحفظها على Firebase بنجاح!' : `حُفظت محلياً (مشكلة سحابة: ${saveRes.reason})`, saveRes.ok ? 'success' : 'error');
-          }
-
-          if (action === 'commit-clinics-filter') {
-            const replace = trigger.dataset.replace === '1';
+            updateStatsHeader();
+            showToast(res.ok ? 'تم اعتماد وحفظ الأصناف على Firebase ✓' : `تم الحفظ محلياً فقط: ${res.reason}`, res.ok ? 'success' : 'error');
+          } else if (action === 'show-confirm-clear-clinics-filter') {
+            document.getElementById('confirm-clear-clinics-filter-box').classList.remove('hidden');
+          } else if (action === 'hide-confirm-clear-clinics-filter') {
+            document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
+          } else if (action === 'execute-clear-clinics-filter') {
+            await CloudWriteService.saveSettings({ clinicsWhitelist: {} });
+            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { clinicsWhitelist: {} }, reapplyRules: true });
+            await ClinicsLocalDB.setItems(Store.getState().items, Store.getState().settings.catalogUpdatedAt);
+            document.getElementById('confirm-clear-clinics-filter-box').classList.add('hidden');
+            renderClinicsFilterBadgeAndDrawer();
+            updateStatsHeader();
+            showToast('تم إلغاء تصفية بنود العيادات', 'info');
+          } else if (action === 'commit-clinics-filter') {
+            const isReplace = btn.dataset.replace === '1';
             const pending = Store.getState().admin.pendingClinicsWhitelist || {};
-            const nextWhitelist = replace ? pending : { ...Store.getState().settings.clinicsWhitelist };
-            if (!replace) {
-              Object.entries(pending).forEach(([k, arr]) => {
-                nextWhitelist[k] = [...(Array.isArray(nextWhitelist[k]) ? nextWhitelist[k] : []), ...arr];
-              });
+            const current = Store.getState().settings.clinicsWhitelist || {};
+            const merged = isReplace ? { ...pending } : { ...current };
+            if (!isReplace) {
+              for (const [k, arr] of Object.entries(pending)) {
+                merged[k] = Array.isArray(merged[k]) ? [...merged[k], ...arr] : arr;
+              }
             }
-            const nowTs = Date.now();
-            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { clinicsWhitelist: nextWhitelist, catalogUpdatedAt: nowTs }, reapplyRules: true });
-            await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-            const saveRes = await CloudWriteService.saveCatalog(Store.getState().items, nowTs);
+            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { clinicsWhitelist: merged }, reapplyRules: true });
+            await ClinicsLocalDB.setItems(Store.getState().items, Store.getState().settings.catalogUpdatedAt);
+            await CloudWriteService.saveSettings({ clinicsWhitelist: merged });
             document.getElementById('clinics-filter-preview').classList.add('hidden');
-            renderClinicsFilterStatus();
-            renderAdminItemsList();
-            updateStatsBar();
-            showToast(saveRes.ok ? 'تم اعتماد بنود العيادات ومزامنتها على Firebase!' : `حُفظت محلياً (مشكلة سحابة: ${saveRes.reason})`, saveRes.ok ? 'success' : 'error');
-          }
-
-          if (action === 'toggle-active-clinics-filter') {
-            const listEl = document.getElementById('active-clinics-filter-drawer-list');
-            const arrow = document.getElementById('active-clinics-filter-drawer-arrow');
-            const isHidden = listEl.classList.toggle('hidden');
-            arrow.textContent = isHidden ? '▼' : '▲';
-          }
-
-          if (action === 'save-code-memory') {
-            const nowTs = Date.now();
-            const res = await CloudWriteService.saveSettings({ codeMemory: Store.getState().settings.codeMemory, catalogUpdatedAt: nowTs });
-            await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-            showToast(res.ok ? 'تم حفظ التعديلات ومزامنتها مع Firebase' : `حُفظت محلياً (${res.reason})`, res.ok ? 'success' : 'error');
-          }
-
-          if (action === 'save-admin-settings') {
-            const minOrder = Number(document.getElementById('set-min-order').value || 30);
-            const maxItemQty = Math.max(0, Math.floor(Number(document.getElementById('set-max-item-qty').value || 0)));
-            const whatsappNumber = document.getElementById('set-whatsapp').value.trim();
-            const announcementText = (document.getElementById('set-announcement-text')?.value || '').trim();
-            const res = await CloudWriteService.saveSettings({ minOrder, maxItemQty, whatsappNumber, announcementText });
-            CartActions.clampCartToAvailableStock();
-            CartSheetView.updateBottomBar(Store.getState());
-            applyAnnouncementToUI();
-            showToast(res.ok ? 'تم حفظ الإعدادات ومزامنتها مع Firebase' : `حُفظت محلياً (${res.reason})`, res.ok ? 'success' : 'error');
-          }
-
-          if (action === 'clear-warehouse-logo') {
-            await CloudWriteService.saveSettings({ logoUrl: '' });
-            applyLogoToUI();
-            showToast('تمت إزالة الشعار', 'info');
-          }
-
-          if (action === 'test-cloud-connection') {
-            showToast('جاري فحص اتصال Firebase...', 'info');
+            renderClinicsFilterBadgeAndDrawer();
+            updateStatsHeader();
+            showToast('تم اعتماد وتحديث بنود العيادات بنجاح', 'success');
+          } else if (action === 'toggle-active-clinics-filter') {
+            isFilterDrawerOpen = !isFilterDrawerOpen;
+            document.getElementById('active-clinics-filter-drawer-list').classList.toggle('hidden', !isFilterDrawerOpen);
+            document.getElementById('active-clinics-filter-drawer-arrow').textContent = isFilterDrawerOpen ? '▲' : '▼';
+          } else if (action === 'dismiss-suspended') {
+            const idx = parseInt(btn.dataset.idx, 10);
+            const next = [...(Store.getState().admin.suspendedRows || [])];
+            next.splice(idx, 1);
+            Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { suspendedRows: next } });
+            renderSuspendedRows();
+          } else if (action === 'toggle-item-flash' || action === 'toggle-item-hidden') {
+            const code = btn.dataset.code;
+            const wh = btn.dataset.wh;
+            const key = Domain.getWarehouseCodeKey(code, wh);
+            const mem = { ...(Store.getState().settings.codeMemory || {}) };
+            const cur = mem[key] || mem[code] || {};
+            const item = Store.getState().itemsByCode.get(Domain.normalizeCodeKey(code));
+            if (action === 'toggle-item-flash') {
+              const nextVal = cur.isFlashSale !== undefined ? !cur.isFlashSale : !(item?.isFlashSale);
+              mem[key] = { ...cur, isFlashSale: nextVal };
+            } else {
+              const nextVal = cur.isHidden !== undefined ? !cur.isHidden : !(item?.isHidden);
+              mem[key] = { ...cur, isHidden: nextVal };
+            }
+            Store.dispatch({ type: 'MERGE_SETTINGS', patch: { codeMemory: mem }, reapplyRules: true });
+            renderAdminItemsTab();
+            updateStatsHeader();
+          } else if (action === 'save-code-memory') {
+            const res = await CloudWriteService.saveSettings({ codeMemory: Store.getState().settings.codeMemory });
+            await ClinicsLocalDB.setItems(Store.getState().items, Store.getState().settings.catalogUpdatedAt);
+            showToast(res.ok ? 'تم حفظ تعديلات الأصناف ومزامنتها ✓' : `خطأ: ${res.reason}`, res.ok ? 'success' : 'error');
+          } else if (action === 'reload-orders') {
+            renderOrdersTab();
+          } else if (action === 'test-cloud-connection') {
             const res = await CloudWriteService.testConnection();
             showToast(res.message, res.ok ? 'success' : 'error');
-          }
-
-          if (action === 'approve-suspended') {
-            const idx = parseInt(trigger.dataset.idx, 10);
-            const rows = [...(Store.getState().admin.suspendedRows || [])];
-            const r = rows[idx];
-            if (!r) return;
-            const priceVal = Number(document.querySelector(`[data-fix-price="${idx}"]`)?.value || 0);
-            if (priceVal <= 0) return showToast('أدخل سعراً صحيحاً أكبر من 0', 'error');
-
-            const newItem = {
-              id: r.code,
-              code: r.code,
-              name: r.name || `صنف ${r.code}`,
-              warehouse: r.warehouse,
-              originalWarehouse: r.warehouse,
-              price: Domain.round3(priceVal),
-              bonus: r.bonus || 0,
-              tax: r.tax || 0,
-              stock: r.stock,
-              expiry: r.expiry || ''
+          } else if (action === 'clear-announcement-text') {
+            document.getElementById('set-announcement-text').value = '';
+          } else if (action === 'clear-warehouse-logo') {
+            await CloudWriteService.saveSettings({ logoUrl: '' });
+            populateSettingsForm();
+            showToast('تمت إزالة الشعار', 'info');
+          } else if (action === 'save-admin-settings') {
+            const patch = {
+              minOrder: Number(document.getElementById('set-min-order').value) || 30,
+              whatsappNumber: document.getElementById('set-whatsapp').value.trim(),
+              maxItemQty: Math.max(0, Math.floor(Number(document.getElementById('set-max-item-qty').value) || 0)),
+              announcementText: document.getElementById('set-announcement-text').value.trim()
             };
-            const nextItems = [...Store.getState().items, newItem];
-            const nowTs = Date.now();
-            rows.splice(idx, 1);
-            Store.dispatch({ type: 'SET_ADMIN_STATE', patch: { suspendedRows: rows } });
-            Store.dispatch({ type: 'SET_ITEMS', items: nextItems, markCatalogLoaded: true });
-            await ClinicsLocalDB.setItems(Store.getState().items, nowTs);
-            renderSuspendedRows();
-            renderAdminItemsList();
-            updateStatsBar();
-            showToast('تم اعتماد الصنف المعلق وإضافته للقائمة', 'success');
-          }
-
-          if (action === 'export-backup-json') {
+            const res = await CloudWriteService.saveSettings(patch);
+            showToast(res.ok ? 'تم حفظ ومزامنة الإعدادات بنجاح ✓' : `تم الحفظ محلياً: ${res.reason}`, res.ok ? 'success' : 'error');
+          } else if (action === 'export-backup-json') {
             const payload = {
               exportedAt: new Date().toISOString(),
-              project: firebaseConfig.projectId,
               settings: Store.getState().settings,
-              items: Store.getState().items
+              items: Store.getState().items.filter(it => !it.excludedByClinicFilter)
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
+            a.href = url;
             a.download = `altamayoz-clinics-backup-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
-            URL.revokeObjectURL(a.href);
+            URL.revokeObjectURL(url);
             showToast('تم تصدير النسخة الاحتياطية بنجاح', 'success');
           }
         });
       }
 
-      return { openModal, renderAuthUI, renderClinicsFilterStatus, renderAdminItemsList, updateStatsBar, bindAdminEvents };
+      return { openLoginOrDashboard, updateStatsHeader, bindEvents };
     })();
 
     // =========================================================================
-    // 15. SHARED HELPERS & APP CONTROLLER
+    // 14. APP CONTROLLER & BOOTSTRAP
     // =========================================================================
-    function applyLogoToUI() {
-      const safeUrl = Domain.sanitizeImageUrl(Store.getState().settings.logoUrl || '');
-      const hasLogo = Boolean(safeUrl);
-
-      [
-        { imgId: 'header-logo-img', fbId: 'header-logo-fallback' },
-        { imgId: 'checkout-logo-img', fbId: 'checkout-logo-fallback' },
-        { imgId: 'admin-logo-preview', fbId: 'admin-logo-placeholder' }
-      ].forEach(({ imgId, fbId }) => {
-        const img = document.getElementById(imgId);
-        const fb = document.getElementById(fbId);
-        if (!img || !fb) return;
-        if (hasLogo) {
-          img.src = safeUrl;
-          img.classList.remove('hidden');
-          fb.classList.add('hidden');
-        } else {
-          img.removeAttribute('src');
-          img.classList.add('hidden');
-          fb.classList.remove('hidden');
-        }
-      });
-
-      document.getElementById('remove-logo-btn')?.classList.toggle('hidden', !hasLogo);
-    }
-
-    function applyAnnouncementToUI() {
-      const bar = document.getElementById('store-announcement-bar');
-      const textEl = document.getElementById('store-announcement-text');
-      if (!bar || !textEl) return;
-
-      const text = String(Store.getState().settings.announcementText || '').trim();
-      if (!text) {
-        textEl.textContent = '';
-        bar.classList.add('hidden');
-      } else {
-        textEl.textContent = text;
-        bar.classList.remove('hidden');
-      }
-    }
-
-    function updateHeaderSubtitle() {
-      const el = document.getElementById('header-subtitle');
-      const ts = Store.getState().settings.lastUpdatedAt;
-      el.textContent = ts ? `آخر تحديث: ${formatLastUpdatedText(ts)}` : 'تحديث مباشر للعيادات';
-    }
-
-    function updateCloudStatusIndicators(syncState) {
-      const dot = document.getElementById('cloud-status-dot');
-      const pill = document.getElementById('admin-cloud-sync-pill');
-      const s = syncState.status || 'idle';
-
-      if (dot) {
-        dot.className = s === 'online'
-          ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0 transition-colors duration-300'
-          : s === 'syncing'
-            ? 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse inline-block shrink-0 transition-colors duration-300'
-            : s === 'degraded'
-              ? 'w-1.5 h-1.5 rounded-full bg-rose-400 inline-block shrink-0 transition-colors duration-300'
-              : 'w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0 transition-colors duration-300';
-      }
-
-      if (pill) {
-        if (s === 'online') {
-          pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-          pill.textContent = 'متزامن مع Firebase ✓';
-        } else if (s === 'syncing') {
-          pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
-          pill.textContent = 'جاري المزامنة...';
-        } else if (s === 'degraded') {
-          pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30';
-          pill.textContent = 'وضع محلي مؤقت ⚠️';
-        }
-      }
-    }
-
-    function checkAndRenderRestoreBanner() {
-      const lastOrder = StorageRepo.get(LS_KEYS.LAST_ORDER, null);
-      const banner = document.getElementById('restore-order-banner');
-      if (!lastOrder || !lastOrder.cart || Object.keys(lastOrder.cart).length === 0) return banner.classList.add('hidden');
-      if (Object.keys(Store.getState().cart).length > 0) return banner.classList.add('hidden');
-      document.getElementById('restore-order-meta').textContent =
-        `آخر طلب: ${lastOrder.count} صنف بقيمة ${Domain.formatJOD(lastOrder.totalAmount)} د.أ`;
-      banner.classList.remove('hidden');
-    }
-
-    function restoreLastOrderToCart() {
-      const lastOrder = StorageRepo.get(LS_KEYS.LAST_ORDER, null);
-      if (!lastOrder?.cart) return;
-      Store.dispatch({ type: 'SET_CART', cart: { ...lastOrder.cart } });
-      CartActions.clampCartToAvailableStock();
-      document.getElementById('restore-order-banner').classList.add('hidden');
-      StoreView.render();
-      showToast('تمت استعادة أصناف طلبك السابق بنجاح', 'success');
-    }
-
     const AppController = (() => {
-      async function hydrateLocalFirst() {
-        const localSettings = StorageRepo.get(LS_KEYS.SETTINGS, null);
-        if (localSettings) Store.dispatch({ type: 'MERGE_SETTINGS', patch: localSettings });
-        applyLogoToUI();
-        applyAnnouncementToUI();
-        updateHeaderSubtitle();
+      function applyBrandAndAnnouncement() {
+        const s = Store.getState().settings;
+        const logoUrl = Domain.sanitizeImageUrl(s.logoUrl);
 
-        const localCart = StorageRepo.get(LS_KEYS.CART, {});
-        if (localCart && typeof localCart === 'object') Store.dispatch({ type: 'SET_CART', cart: localCart });
-
-        const cachedMeta = await ClinicsLocalDB.getCatalogCache();
-        if (Array.isArray(cachedMeta?.items) && cachedMeta.items.length > 0) {
-          Store.dispatch({ type: 'SET_ITEMS', items: cachedMeta.items, markCatalogLoaded: true });
-          CartActions.clampCartToAvailableStock();
-        }
-        checkAndRenderRestoreBanner();
-      }
-
-      async function syncWithFirebaseOnBoot() {
-        try {
-          const result = await CloudReadService.smartSync({ forceCatalog: false });
-          TabVisibilitySync.markCheckedNow();
-          if (result.catalogUpdated) {
-            updateHeaderSubtitle();
-            checkAndRenderRestoreBanner();
-          }
-          if (Store.getState().items.length === 0) {
-            Store.dispatch({ type: 'SET_ITEMS', items: [], markCatalogLoaded: true });
-          }
-        } catch (err) {
-          console.warn('Firebase initial sync failed, using local cache:', err);
-          if (Store.getState().items.length === 0) {
-            CloudReadService.markCloudError('تعذر الاتصال الأولي بـ Firebase');
-            showToast('تعذر الاتصال بالخادم — سيتم عرض البيانات المحفوظة محلياً', 'error');
-          }
-        } finally {
-          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
-        }
-      }
-
-      async function refreshCatalogFromCloud() {
-        const btn = document.getElementById('refresh-catalog-btn');
-        const icon = document.getElementById('refresh-catalog-icon');
-        if (btn) btn.disabled = true;
-        if (icon) icon.classList.add('animate-spin');
-
-        try {
-          const result = await CloudReadService.smartSync({ forceCatalog: true });
-          TabVisibilitySync.markCheckedNow();
-          updateHeaderSubtitle();
-          checkAndRenderRestoreBanner();
-
-          if (result.catalogUpdated || result.settingsUpdated) {
-            showToast('تم تحديث القائمة والإعدادات من Firebase بنجاح', 'success');
+        [
+          ['header-logo-img', 'header-logo-fallback'],
+          ['checkout-logo-img', 'checkout-logo-fallback']
+        ].forEach(([imgId, fallbackId]) => {
+          const img = document.getElementById(imgId);
+          const fallback = document.getElementById(fallbackId);
+          if (!img || !fallback) return;
+          if (logoUrl) {
+            img.src = logoUrl;
+            img.classList.remove('hidden');
+            fallback.classList.add('hidden');
           } else {
-            showToast('القائمة محدّثة بالكامل ولا توجد تغييرات جديدة', 'info');
+            img.removeAttribute('src');
+            img.classList.add('hidden');
+            fallback.classList.remove('hidden');
           }
-        } catch (err) {
-          console.error('Manual refresh error:', err);
-          showToast('تعذر تحديث القائمة من Firebase، تحقق من اتصال الإنترنت', 'error');
-        } finally {
-          if (btn) btn.disabled = false;
-          if (icon) icon.classList.remove('animate-spin');
+        });
+
+        const bar = document.getElementById('store-announcement-bar');
+        const txt = document.getElementById('store-announcement-text');
+        const cleanText = String(s.announcementText || '').trim();
+        if (cleanText) {
+          txt.textContent = cleanText;
+          bar.classList.remove('hidden');
+        } else {
+          txt.textContent = '';
+          bar.classList.add('hidden');
+        }
+
+        const sub = document.getElementById('header-subtitle');
+        if (sub) {
+          const formatted = formatLastUpdatedText(s.lastUpdatedAt || s.catalogUpdatedAt);
+          sub.textContent = formatted ? `آخر تحديث: ${formatted}` : 'تحديث مباشر للعيادات';
         }
       }
 
-      function wireStoreSubscriptions() {
+      function updateCloudStatusDot() {
+        const dot = document.getElementById('cloud-status-dot');
+        if (!dot) return;
+        const status = Store.getState().cloudSync.status;
+        if (status === 'syncing') dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse inline-block shrink-0';
+        else if (status === 'degraded') dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500 inline-block shrink-0';
+        else dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0';
+      }
+
+      function maybeShowRestoreOrderBanner() {
+        const lastOrder = StorageRepo.get(LS_KEYS.LAST_ORDER, null);
+        const currentCartEmpty = Object.keys(Store.getState().cart).length === 0;
+        if (!lastOrder || !lastOrder.cart || !currentCartEmpty) return;
+        const banner = document.getElementById('restore-order-banner');
+        const meta = document.getElementById('restore-order-meta');
+        if (meta) {
+          meta.textContent = `${lastOrder.count || 0} أصناف • ${Domain.formatJOD(lastOrder.totalAmount || 0)} د.أ`;
+        }
+        banner.classList.remove('hidden');
+      }
+
+      async function refreshCatalogManually() {
+        const icon = document.getElementById('refresh-catalog-icon');
+        icon?.classList.add('animate-spin');
+        try {
+          const res = await CloudReadService.smartSync({ forceCatalog: true });
+          showToast(res.catalogUpdated ? 'تم تحديث قائمة الأصناف بأحدث نسخة ✓' : 'القائمة محدّثة بالفعل', 'success');
+        } catch (err) {
+          CloudReadService.markCloudError(err?.message);
+          showToast('تعذر الاتصال بالخادم، يتم عرض النسخة المحفوظة محلياً', 'error');
+        } finally {
+          icon?.classList.remove('animate-spin');
+        }
+      }
+
+      function bindStoreSubscriptions() {
         Store.subscribe('items', () => {
           StoreView.render();
-          CartSheetView.updateBottomBar(Store.getState());
-          if (CartSheetView.isOpen()) CartSheetView.renderSheetItems(false);
-          AdminView.updateStatsBar();
+          StoreView.updateBottomBar(Selectors.selectCartSummary(Store.getState()));
+          AdminView.updateStatsHeader();
         });
 
         Store.subscribe('cart', (state, payload) => {
           StorageRepo.set(LS_KEYS.CART, state.cart);
-          CartSheetView.updateBottomBar(state);
-          if (CartSheetView.isOpen()) CartSheetView.renderSheetItems(false);
-          if (payload.changedItemId) StoreView.patchItemCard(payload.changedItemId, payload.fx);
-          else StoreView.render();
+          const summary = Selectors.selectCartSummary(state);
+          StoreView.updateBottomBar(summary);
+          if (payload?.changedItemId) {
+            StoreView.patchItemCard(payload.changedItemId, payload.fx);
+          } else {
+            StoreView.render();
+          }
+          if (!document.getElementById('cart-bottom-sheet').classList.contains('hidden')) {
+            StoreView.renderCartBottomSheet(summary);
+          }
         });
 
         Store.subscribe('settings', () => {
-          applyLogoToUI();
-          applyAnnouncementToUI();
-          updateHeaderSubtitle();
-          CartSheetView.updateBottomBar(Store.getState());
-        });
-
-        Store.subscribe('cloud', (state, syncState) => {
-          updateCloudStatusIndicators(syncState);
+          applyBrandAndAnnouncement();
+          StoreView.updateBottomBar(Selectors.selectCartSummary(Store.getState()));
         });
 
         Store.subscribe('ui', (state, payload) => {
           if (payload?.type === 'TOGGLE_WAREHOUSE') {
             StoreView.toggleWarehouseCardInPlace(payload.prevOpenWarehouse, payload.nextOpenWarehouse);
-            return;
+          } else {
+            StoreView.render();
           }
-          StoreView.render();
         });
 
-        Store.subscribe('auth', () => {
-          AdminView.renderAuthUI();
+        Store.subscribe('cloud', () => {
+          updateCloudStatusDot();
+          AdminView.updateStatsHeader();
         });
       }
 
       async function boot() {
-        wireStoreSubscriptions();
-        StoreView.bindStoreEvents();
-        CartSheetView.bindSheetEvents();
-        CheckoutView.bindCheckoutEvents();
-        AdminView.bindAdminEvents();
+        // ربط التفاعل واللمس العام للأزرار
+        document.addEventListener('pointerdown', (e) => {
+          const target = e.target.closest('.btn-tactile');
+          if (!target || target.disabled) return;
+          MicroFX.pulseTactileButton(target);
+          MicroFX.spawnTouchRipple(target, e.clientX, e.clientY);
+        }, { passive: true });
 
-        await hydrateLocalFirst();
-        CartSheetView.updateBottomBar(Store.getState());
-        StoreView.render();
+        StoreView.bindEvents();
+        CheckoutView.bindEvents();
+        AdminView.bindEvents();
+        bindStoreSubscriptions();
 
-        await syncWithFirebaseOnBoot();
+        // استعادة الإعدادات والسلة المحلية فوراً
+        const savedSettings = StorageRepo.get(LS_KEYS.SETTINGS, null);
+        if (savedSettings) Store.dispatch({ type: 'MERGE_SETTINGS', patch: savedSettings });
+        const savedCart = StorageRepo.get(LS_KEYS.CART, {});
+        if (savedCart && typeof savedCart === 'object') Store.dispatch({ type: 'SET_CART', cart: savedCart });
+
+        applyBrandAndAnnouncement();
+        StoreView.updateBottomBar(Selectors.selectCartSummary(Store.getState()));
+
+        // عرض الكاش المحلي إن وجد فوراً دون انتظار الشبكة
+        const cached = await ClinicsLocalDB.getCatalogCache();
+        if (Array.isArray(cached.items) && cached.items.length > 0) {
+          Store.dispatch({ type: 'SET_ITEMS', items: cached.items, markCatalogLoaded: true });
+          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
+          CartActions.clampCartToAvailableStock();
+        }
+
+        // مزامنة ذكية خفيفة عبر REST API
+        try {
+          await CloudReadService.smartSync({ forceCatalog: false });
+        } catch (err) {
+          CloudReadService.markCloudError(err?.message);
+        } finally {
+          Store.dispatch({ type: 'SET_INITIAL_SYNCING', isInitialSyncing: false });
+        }
+
+        maybeShowRestoreOrderBanner();
         TabVisibilitySync.init();
       }
 
-      return { boot, refreshCatalogFromCloud };
+      return { boot, refreshCatalogManually };
     })();
 
-    document.addEventListener('DOMContentLoaded', () => {
-      AppController.boot();
-    });
+    AppController.boot();
   </script>
 </body>
 </html>
